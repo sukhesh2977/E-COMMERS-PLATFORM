@@ -1,0 +1,11 @@
+{
+  "name": "solasta-streetwear",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SOLASTA full-stack store: Java (JDK 21) + vanilla neo-brutalist front-end",
+  "scripts": {
+    "start": ".\\jdk-21.0.6+7\\bin\\java Server.java",
+    "build": ".\\jdk-21.0.6+7\\bin\\javac Server.java",
+    "start:node": "node server.js"
+  }
+}

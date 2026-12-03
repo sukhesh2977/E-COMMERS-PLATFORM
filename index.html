@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[SOLASTA] // STREETWEAR URBAN CODE</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- SheetJS (XLSX) for Real Excel Database Export & Import -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Anton & Space Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800;900&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            solasta: {
+              red: '#D3401B',
+              darkred: '#96290E',
+              black: '#0D0D0D',
+              surface: '#F8F9FA'
+            }
+          },
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #000;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #D3401B;
+    }
+
+    .barcode-lines {
+      background: repeating-linear-gradient(90deg,
+          #000,
+          #000 2px,
+          transparent 2px,
+          transparent 5px,
+          #000 5px,
+          #000 8px,
+          transparent 8px,
+          transparent 10px);
+      height: 38px;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-solasta-surface text-solasta-black font-sans antialiased overflow-x-hidden selection:bg-solasta-red selection:text-white">
+
+  <!-- ================= SAVED FITS / WISHLIST SLIDE-OVER DRAWER ================= -->
+  <div id="wishlist-overlay" onclick="toggleWishlistDrawer(false)"
+    class="fixed inset-0 bg-black/70 z-50 hidden transition-opacity backdrop-blur-sm"></div>
+  <aside id="wishlist-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l-2 border-black z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+    <div class="p-6 border-b-2 border-black flex items-center justify-between bg-solasta-surface">
+      <div class="flex items-center space-x-3">
+        <span class="text-solasta-red font-display text-2xl">♥</span>
+        <span class="font-display text-2xl uppercase">Saved Fits</span>
+      </div>
+      <button onclick="toggleWishlistDrawer(false)"
+        class="border border-black w-8 h-8 flex items-center justify-center font-bold hover:bg-black hover:text-white transition">✕</button>
+    </div>
+
+    <!-- Wishlist Items -->
+    <div id="wishlist-items-container" class="p-6 flex-1 overflow-y-auto space-y-4">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="p-6 border-t-2 border-black bg-solasta-surface space-y-3">
+      <button onclick="moveAllWishlistToBag()"
+        class="w-full bg-solasta-red hover:bg-black text-white font-display text-xl uppercase tracking-wider py-3.5 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
+        Move All Saved To Bag →
+      </button>
+      <button onclick="clearWishlist()"
+        class="w-full border border-black bg-white hover:bg-neutral-200 text-black font-mono text-xs uppercase font-bold py-2 transition">
+        Clear Wishlist
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= SIZE & FIT GUIDE MODAL ================= -->
+  <div id="size-guide-modal"
+    class="fixed inset-0 bg-black/80 z-[75] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div
+      class="bg-white border-2 border-black max-w-lg w-full p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b-2 border-black pb-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-bold text-solasta-red uppercase">// FIT LAB SPEC</span>
+          <h3 class="font-display text-3xl uppercase tracking-wide">Size & Silhouette Guide</h3>
+        </div>
+        <button onclick="closeSizeGuideModal()"
+          class="border-2 border-black w-8 h-8 flex items-center justify-center font-bold hover:bg-black hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-4 font-mono text-xs">
+        <p class="font-sans text-sm text-neutral-700">All SOLASTA tops and sweatshirts follow our signature
+          <strong>Oversized Drop-Shoulder Silhouette</strong>. For a standard tailored fit, size down one size.
+        </p>
+
+        <div class="overflow-x-auto border-2 border-black">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-black text-white">
+                <th class="p-2.5 border-r border-neutral-700">Size</th>
+                <th class="p-2.5 border-r border-neutral-700">Chest</th>
+                <th class="p-2.5 border-r border-neutral-700">Length</th>
+                <th class="p-2.5">Fit Persona</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black">
+              <tr>
+                <td class="p-2.5 font-bold border-r border-black bg-neutral-100">S</td>
+                <td class="p-2.5 border-r border-black">38" - 40"</td>
+                <td class="p-2.5 border-r border-black">28.0"</td>
+                <td class="p-2.5 text-neutral-600">Standard Street</td>
+              </tr>
+              <tr class="bg-neutral-50">
+                <td class="p-2.5 font-bold border-r border-black bg-solasta-red text-white">M</td>
+                <td class="p-2.5 border-r border-black font-bold">41" - 43"</td>
+                <td class="p-2.5 border-r border-black font-bold">29.5"</td>
+                <td class="p-2.5 text-black font-bold">Boxy Oversized (Default)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold border-r border-black bg-neutral-100">L</td>
+                <td class="p-2.5 border-r border-black">44" - 46"</td>
+                <td class="p-2.5 border-r border-black">31.0"</td>
+                <td class="p-2.5 text-neutral-600">Heavy Drop Shoulder</td>
+              </tr>
+              <tr class="bg-neutral-50">
+                <td class="p-2.5 font-bold border-r border-black bg-neutral-100">XL</td>
+                <td class="p-2.5 border-r border-black">47" - 50"</td>
+                <td class="p-2.5 border-r border-black">32.5"</td>
+                <td class="p-2.5 text-neutral-600">Extreme Street Drape</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-3 bg-neutral-100 border border-black text-[11px] space-y-1">
+          <p class="font-bold text-solasta-red">● 100% STORE CREDIT FIT EXCHANGE GUARANTEE</p>
+          <p class="text-neutral-600">Not feeling the drape? Free size swap within 7 days of delivery.</p>
+        </div>
+
+        <button onclick="closeSizeGuideModal()"
+          class="w-full bg-black text-white hover:bg-solasta-red font-display text-xl uppercase py-3 border-2 border-black transition">
+          Got It // Close Guide
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NOTIFICATION TOAST ================= -->
+  <div id="toast"
+    class="fixed bottom-6 right-6 z-[70] transform translate-y-32 transition-transform duration-300 bg-solasta-black text-white px-6 py-4 border-l-4 border-solasta-red shadow-2xl flex items-center space-x-4">
+    <span class="w-2 h-2 bg-solasta-red rounded-full animate-ping"></span>
+    <span id="toast-message" class="font-mono text-xs sm:text-sm uppercase tracking-wide">SYSTEM READY</span>
+  </div>
+
+  <!-- ================= TOP TICKER ================= -->
+  <div
+    class="bg-black text-white text-[11px] font-mono tracking-widest uppercase py-2 px-4 border-b border-neutral-800 flex justify-between items-center overflow-hidden">
+    <div class="flex items-center gap-4">
+      <span id="store-ticker-text" class="animate-pulse text-solasta-red font-bold">● LIVE DROP // DROP_35 // URBAN
+        CODE</span>
+      <span class="hidden md:inline text-neutral-300 font-mono text-[11px]">⚡ NEXT DROP IN: <span id="drop-countdown"
+          class="text-white font-bold bg-neutral-900 px-1.5 py-0.5 border border-neutral-700">04H : 32M :
+          15S</span></span>
+    </div>
+    <div class="hidden lg:flex space-x-6">
+      <span>GLOBAL EXPRESS DISPATCH</span>
+      <span>BUY 2 GET 15% OFF (CODE: URBAN15)</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="user-display-tag" class="hidden sm:inline text-neutral-400">GUEST</span>
+      <button onclick="openAuthModal()" id="nav-auth-btn"
+        class="bg-white text-black hover:bg-solasta-red hover:text-white px-2.5 py-0.5 font-bold uppercase transition">
+        LOGIN / REGISTER
+      </button>
+      <button id="nav-admin-shortcut" onclick="openAdminDashboardDirect()"
+        class="hidden bg-solasta-red text-white hover:bg-white hover:text-black transition-colors px-2.5 py-0.5 font-mono text-[10px] uppercase font-bold tracking-wider">
+        ADMIN CONSOLE ⚙
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN NAVIGATION ================= -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-black px-4 lg:px-8 py-3 transition-all">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-8">
+        <a href="#hero"
+          class="font-display text-3xl md:text-4xl tracking-wider text-black hover:text-solasta-red transition-colors">
+          [SOLASTA]
+        </a>
+        <div class="hidden md:flex space-x-6 text-xs font-mono font-bold tracking-wider uppercase">
+          <a href="#smart-bundle-section"
+            class="text-solasta-red hover:underline transition-colors flex items-center gap-1 font-bold"><span>⚡</span><span>Vibe
+              Bundles</span></a>
+          <a href="#shop" class="hover:text-solasta-red transition-colors">Drops</a>
+          <a href="#interactive-fit" class="hover:text-solasta-red transition-colors">Fit Lab</a>
+          <a href="#perks" class="hover:text-solasta-red transition-colors">Pulse Perks</a>
+          <a href="#archive" class="hover:text-solasta-red transition-colors">Archive</a>
+          <button onclick="openContactModal()"
+            class="hover:text-solasta-red transition-colors uppercase">Contact</button>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- Add Product Drawer Button (Admin Only) -->
+        <button id="nav-add-product-btn" onclick="toggleAddProductDrawer(true)"
+          class="hidden border-2 border-black bg-solasta-red text-white hover:bg-black font-mono text-xs uppercase font-bold tracking-wider px-3.5 py-2 flex items-center gap-1.5 transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+          <span class="text-sm font-bold leading-none">+</span>
+          <span>Add Product</span>
+        </button>
+
+        <!-- Quick Order Tracker Button -->
+        <button onclick="openOrderLookupModal()"
+          class="hidden sm:inline-flex border-2 border-black px-3 py-2 font-mono text-xs uppercase font-bold tracking-wider hover:bg-neutral-100 transition-colors">
+          Track Order
+        </button>
+
+        <!-- Wishlist Button -->
+        <button onclick="toggleWishlistDrawer(true)"
+          class="border-2 border-black px-3 py-2 font-mono text-xs uppercase font-bold tracking-wider hover:bg-black hover:text-white transition-colors flex items-center gap-1.5">
+          <span class="text-solasta-red font-bold">♥</span>
+          <span class="hidden sm:inline">Saved</span>
+          <span id="wishlist-counter"
+            class="bg-black text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+        </button>
+
+        <!-- Bag Button -->
+        <button onclick="toggleCartDrawer(true)"
+          class="relative border-2 border-black px-4 py-2 font-mono text-xs uppercase font-bold tracking-wider hover:bg-black hover:text-white transition-colors flex items-center gap-2">
+          <span>Bag</span>
+          <span id="cart-counter"
+            class="bg-solasta-red text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section id="hero" class="relative border-b-2 border-black bg-white overflow-hidden">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[75vh]">
+      <div
+        class="lg:col-span-7 p-6 sm:p-12 md:p-16 flex flex-col justify-between border-b-2 lg:border-b-0 lg:border-r-2 border-black">
+        <div>
+          <div class="inline-block bg-black text-white font-mono text-xs px-2.5 py-1 mb-6 uppercase tracking-wider">
+            Autumn / Winter '35 Run
+          </div>
+          <h1 id="hero-headline"
+            class="font-display uppercase text-5xl sm:text-7xl xl:text-8xl leading-[0.9] tracking-tight text-black break-words mb-8">
+            Fresh Cuts<br>
+            <span class="text-solasta-red">And Bold</span><br>
+            Statement<br>
+            Streetwear<br>
+            <span class="text-neutral-400">Designed</span><br>
+            For The<br>
+            Ultimate<br>
+            Urban<br>
+            Playground
+          </h1>
+        </div>
+
+        <div class="pt-6 flex flex-wrap gap-4">
+          <a href="#shop"
+            class="inline-block bg-solasta-red hover:bg-black text-white font-display text-2xl uppercase tracking-wider px-10 py-5 transition-all transform hover:-translate-y-1 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+            SHOP NEW DROPS →
+          </a>
+          <button onclick="openAuthModal()"
+            class="inline-block border-2 border-black bg-white hover:bg-black hover:text-white font-mono text-xs uppercase font-bold tracking-widest px-6 py-5 transition-all">
+            Member / Admin Portal
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 relative bg-neutral-100 flex items-center justify-center min-h-[450px] lg:min-h-full">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80"
+          alt="Streetwear Look Solasta"
+          class="w-full h-full object-cover object-top grayscale hover:grayscale-0 transition duration-700" />
+        <div
+          class="absolute bottom-6 left-6 bg-black/90 text-white p-4 font-mono text-xs max-w-xs border border-neutral-700">
+          <p class="font-bold text-solasta-red">// SPEC: MODEL 01</p>
+          <p class="text-neutral-300 mt-1">Oversized heavy box-cut sweatshirt + pleated wide-leg trousers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROMO OFFER STRIP ================= -->
+  <section class="bg-solasta-red text-white py-8 px-6 border-b-2 border-black">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-2xl text-center md:text-left">
+        <p class="font-display uppercase text-2xl sm:text-3xl tracking-wide">
+          Flex the city as your runway. Buy Two Items Get 15% Off The Total.
+        </p>
+        <p class="font-mono text-xs text-white/90 mt-1 uppercase">Auto-applies when 2+ items are added or unlock code
+          URBAN15 below.</p>
+      </div>
+      <div>
+        <button id="promo-unlock-btn" onclick="applyDiscountPromo()"
+          class="bg-black hover:bg-white hover:text-black text-white font-mono text-xs font-bold uppercase tracking-widest px-8 py-4 transition-all border-2 border-black shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]">
+          Score More Gear // UNLOCK DISCOUNT
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTERACTIVE FIT SELECTOR ================= -->
+  <section id="interactive-fit" class="py-16 px-4 lg:px-8 border-b-2 border-black bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-md mx-auto mb-12">
+        <div class="font-mono text-xs sm:text-sm font-bold tracking-widest uppercase mb-3">
+          DROP_35 // URBAN CODE // LIMITED RUN
+        </div>
+        <div class="barcode-lines w-64 mx-auto mb-4"></div>
+        <div class="inline-block bg-black text-white font-display text-3xl uppercase tracking-wider px-6 py-2">
+          Choose Your Fit
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div
+          class="lg:col-span-4 order-2 lg:order-1 border-2 border-black p-6 bg-solasta-surface shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-mono text-xs text-solasta-red font-bold uppercase tracking-wider block mb-2">// FIT LAB
+            DIRECTIVE</span>
+          <h3 class="font-display text-3xl uppercase leading-tight mb-4">Own your lane.</h3>
+          <p class="font-sans text-sm text-neutral-800 leading-relaxed mb-6 font-semibold">
+            From oversized tees to precision-cut cargos, every piece is built for movement and attitude.
+          </p>
+          <div id="active-fit-details" class="p-4 bg-white border border-black font-mono text-xs mb-4">
+            <span class="text-neutral-500">Selected Fit:</span>
+            <div id="active-fit-title" class="font-bold text-sm text-black uppercase mt-1">Oversized Street Hoodie</div>
+            <div id="active-fit-desc" class="text-neutral-600 mt-1">Heavy French terry cotton with exaggerated dropped
+              shoulders.</div>
+          </div>
+          <a href="#shop"
+            class="block text-center bg-black text-white hover:bg-solasta-red font-mono text-xs font-bold uppercase py-3 transition">
+            Shop Matching Silhouettes →
+          </a>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+          <div
+            class="relative border-2 border-black w-full max-w-md h-[480px] bg-neutral-200 overflow-hidden shadow-[8px_8px_0px_0px_rgba(211,64,27,1)]">
+            <img id="active-fit-image"
+              src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80"
+              alt="Active Look" class="w-full h-full object-cover transition-all duration-500" />
+            <div class="absolute top-4 left-4 bg-black text-white font-mono text-[11px] px-3 py-1">
+              CURRENT SPEC
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 order-3 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+          <button onclick="setFit(0, this)"
+            class="fit-selector-btn border-2 border-solasta-red p-2 bg-white hover:border-solasta-red transition text-left flex items-center space-x-3">
+            <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=200&q=80"
+              class="w-14 h-14 object-cover border border-black" alt="Fit 1">
+            <div>
+              <span class="font-mono text-[10px] text-neutral-500 block">FIT 01</span>
+              <span class="font-bold text-xs uppercase">Box Hoodie</span>
+            </div>
+          </button>
+
+          <button onclick="setFit(1, this)"
+            class="fit-selector-btn border-2 border-black p-2 bg-white hover:border-solasta-red transition text-left flex items-center space-x-3">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80"
+              class="w-14 h-14 object-cover border border-black" alt="Fit 2">
+            <div>
+              <span class="font-mono text-[10px] text-neutral-500 block">FIT 02</span>
+              <span class="font-bold text-xs uppercase">Cargo Utility</span>
+            </div>
+          </button>
+
+          <button onclick="setFit(2, this)"
+            class="fit-selector-btn border-2 border-black p-2 bg-white hover:border-solasta-red transition text-left flex items-center space-x-3">
+            <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=200&q=80"
+              class="w-14 h-14 object-cover border border-black" alt="Fit 3">
+            <div>
+              <span class="font-mono text-[10px] text-neutral-500 block">FIT 03</span>
+              <span class="font-bold text-xs uppercase">Bermuda Cut</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PULSE PERKS ================= -->
+  <section id="perks" class="py-16 px-4 lg:px-8 border-b-2 border-black bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-10 pb-4 border-b-2 border-black">
+        <h2 class="font-display text-4xl uppercase tracking-wider text-black">The Pulse Perks</h2>
+        <span class="font-mono text-xs text-neutral-500 uppercase tracking-widest hidden sm:inline">// GUARANTEE
+          SPEC</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="border-2 border-black p-8 bg-solasta-surface shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display text-4xl text-solasta-red mb-2 block">01.</span>
+          <h3 class="font-display uppercase text-2xl mb-3">Lightning Fast Shipping</h3>
+          <p class="font-mono text-xs text-neutral-700 leading-relaxed uppercase">
+            Get your drip in 48 hours (because the streets won't wait to flex).
+          </p>
+        </div>
+
+        <div class="border-2 border-black p-8 bg-solasta-surface shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display text-4xl text-solasta-red mb-2 block">02.</span>
+          <h3 class="font-display uppercase text-2xl mb-3">Easy Store Credit Exchanges</h3>
+          <p class="font-mono text-xs text-neutral-700 leading-relaxed uppercase">
+            Wrong size? Swap it fast and keep your fit game flawless.
+          </p>
+        </div>
+
+        <div class="border-2 border-black p-8 bg-solasta-surface shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]">
+          <span class="font-display text-4xl text-solasta-red mb-2 block">03.</span>
+          <h3 class="font-display uppercase text-2xl mb-3">Secure Checkout Protection</h3>
+          <p class="font-mono text-xs text-neutral-700 leading-relaxed uppercase">
+            Encrypted checkout shields every drop. Shop safe, stay unstoppable.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= "VIBE-TO-CART" SMART BUNDLE BUILDER ================= -->
+  <section id="smart-bundle-section" class="py-12 px-4 lg:px-8 border-b-2 border-black bg-neutral-100">
+    <div class="max-w-7xl mx-auto">
+      <div class="border-2 border-black bg-white p-6 sm:p-10 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <!-- Banner Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b-2 border-black gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span
+                class="inline-block bg-solasta-red text-white font-mono text-[11px] font-bold px-2.5 py-0.5 uppercase tracking-wider">
+                ⚡ Vibe-To-Cart Engine
+              </span>
+              <span class="bg-black text-white font-mono text-[11px] font-bold px-2 py-0.5 uppercase">
+                10% Combo Off Applied
+              </span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl uppercase tracking-wider text-black">
+              Smart Bundle Builder
+            </h2>
+            <p class="font-sans text-sm text-neutral-600 mt-1 max-w-2xl font-medium">
+              Type your aesthetic, activity, or budget constraint (e.g. <span
+                class="font-mono font-bold text-black bg-neutral-200 px-1">"gift under ₹1500"</span> or <span
+                class="font-mono font-bold text-black bg-neutral-200 px-1">"complete workout kit"</span>). Our engine
+              pairs synergistic fits and unlocks an automatic <strong>10% Combo Discount</strong>.
+            </p>
+          </div>
+          <div class="hidden lg:block text-right">
+            <span class="font-mono text-[10px] text-neutral-500 uppercase block tracking-widest">// ALGO SPEC</span>
+            <span class="font-mono text-xs font-bold text-solasta-red uppercase">Semantic Synergy + Budget
+              Matching</span>
+          </div>
+        </div>
+
+        <!-- Interactive Search & Filter Bar -->
+        <div class="mt-6">
+          <form id="smart-bundle-form" onsubmit="handleSmartBundleSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-8">
+                <label class="block font-mono text-xs uppercase font-bold mb-1">What's your vibe or outfit goal?</label>
+                <div class="relative">
+                  <input id="bundle-prompt-input" type="text" required
+                    placeholder="e.g. gift under ₹1500, complete workout kit, summer drip..."
+                    class="w-full px-4 py-3.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red bg-white" />
+                </div>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block font-mono text-xs uppercase font-bold mb-1">Max Budget (₹) <span
+                    class="text-neutral-400 font-normal">[optional]</span></label>
+                <input id="bundle-budget-input" type="number" min="0" step="1" placeholder="e.g. 1500"
+                  class="w-full px-4 py-3.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red bg-white" />
+              </div>
+            </div>
+
+            <!-- Quick Vibe Inspiration Pills & Submit CTA -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-neutral-500 uppercase font-bold mr-1">Quick Vibes:</span>
+                <button type="button" onclick="setQuickVibe('gift under ₹1500', 1500)"
+                  class="border border-black bg-neutral-100 hover:bg-black hover:text-white font-mono text-xs px-2.5 py-1.5 transition">
+                  🎁 Gift Under ₹1500
+                </button>
+                <button type="button" onclick="setQuickVibe('complete workout kit')"
+                  class="border border-black bg-neutral-100 hover:bg-black hover:text-white font-mono text-xs px-2.5 py-1.5 transition">
+                  ⚡ Complete Workout Kit
+                </button>
+                <button type="button" onclick="setQuickVibe('cozy winter drip under ₹2000', 2000)"
+                  class="border border-black bg-neutral-100 hover:bg-black hover:text-white font-mono text-xs px-2.5 py-1.5 transition">
+                  ❄ Cozy Winter Drip
+                </button>
+                <button type="button" onclick="setQuickVibe('urban camo street style')"
+                  class="border border-black bg-neutral-100 hover:bg-black hover:text-white font-mono text-xs px-2.5 py-1.5 transition">
+                  🛹 Urban Camo
+                </button>
+              </div>
+
+              <button type="submit" id="bundle-submit-btn"
+                class="bg-solasta-red hover:bg-black text-white font-display text-xl uppercase tracking-wider px-8 py-3.5 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2">
+                <span>Curate Bundle</span>
+                <span>⚡</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Curated Bundle Result Card Container -->
+        <div id="bundle-result-container" class="mt-8 pt-8 border-t-2 border-black hidden">
+          <!-- Dynamically filled by renderCuratedBundle() -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCT CATALOG (BROWSE, SEARCH, FILTER, SELECT) ================= -->
+  <section id="shop" class="py-16 px-4 lg:px-8 border-b-2 border-black bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 pb-4 border-b-2 border-black gap-4">
+        <div>
+          <span class="font-mono text-xs text-solasta-red font-bold uppercase tracking-wider block mb-1">
+            Warehouse Last Chance
+          </span>
+          <h2 class="font-display text-4xl sm:text-5xl uppercase tracking-wider text-black">
+            Street Favorites
+          </h2>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <!-- Search & Sort Controls -->
+            <div class="flex flex-1 gap-2 items-center">
+              <input id="catalog-search" type="text" oninput="handleSearchAndFilter()"
+                placeholder="Search by title, style, or vibe..."
+                class="w-full sm:w-72 px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none focus:border-solasta-red">
+              <select id="catalog-sort" onchange="handleSearchAndFilter()"
+                class="px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none bg-white">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High (₹)</option>
+                <option value="price-desc">Price: High to Low (₹)</option>
+                <option value="stock-desc">Stock: High to Low</option>
+                <option value="alpha">Name: A to Z</option>
+              </select>
+            </div>
+            <!-- Count Display -->
+            <div id="catalog-count" class="font-mono text-xs font-bold text-solasta-red uppercase tracking-wider">
+              SHOWING 10 ARCHIVAL DROPS
+            </div>
+          </div>
+
+          <!-- Rich Category Filter Pills -->
+          <div class="flex flex-wrap gap-2 font-mono text-xs uppercase font-bold pt-1" id="filter-container">
+            <button onclick="setCategoryFilter('all', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-black text-white transition">All Drops</button>
+            <button onclick="setCategoryFilter('Best Seller', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Best
+              Sellers 🔥</button>
+            <button onclick="setCategoryFilter('New Arrival', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">New
+              Arrivals ✨</button>
+            <button onclick="setCategoryFilter('Hoodies', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Hoodies
+              & Sweats</button>
+            <button onclick="setCategoryFilter('Tees', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Graphic
+              Tees</button>
+            <button onclick="setCategoryFilter('Bottoms', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Bottoms
+              & Cargos</button>
+            <button onclick="setCategoryFilter('Accessories', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Accessories</button>
+            <button onclick="setCategoryFilter('Workout', this)"
+              class="filter-btn px-3.5 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition">Active
+              / Workout</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Rendered via JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARCHIVE URGENCY BANNER ================= -->
+  <section id="archive" class="border-b-2 border-black bg-black text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
+      <div
+        class="lg:col-span-6 relative h-[420px] lg:h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-neutral-800">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=80"
+          alt="Solasta Archive Collection" class="w-full h-full object-cover grayscale" />
+        <div class="absolute inset-0 bg-solasta-red/20 mix-blend-multiply"></div>
+      </div>
+
+      <div class="lg:col-span-6 p-8 sm:p-14 text-center lg:text-left">
+        <div class="inline-block bg-solasta-red text-white font-mono text-xs px-3 py-1 mb-6 uppercase tracking-wider">
+          Vault Clearance // No Restocks
+        </div>
+        <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl uppercase leading-none tracking-tight mb-6">
+          Steal These Archive Pieces Before They Disappear Forever.
+        </h2>
+        <p class="font-mono text-xs text-neutral-400 uppercase tracking-widest leading-relaxed mb-8">
+          Once production ends, the molds are broken. No reproduction batches will ever be planned for these items.
+        </p>
+        <button onclick="filterArchiveOnly()"
+          class="inline-block border-2 border-white text-white font-mono text-xs uppercase font-bold tracking-widest px-8 py-4 hover:bg-white hover:text-black transition-colors">
+          Claim Archive Garments →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NEWSLETTER SIGNUP ================= -->
+  <section class="bg-solasta-red text-white py-16 px-4 lg:px-8 border-b-2 border-black">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="font-mono text-xs uppercase tracking-widest font-bold mb-3 text-black">
+        [SOLASTA // DROP ALERTS]
+      </div>
+      <h2 class="font-display uppercase text-4xl sm:text-6xl tracking-wide mb-4">
+        JOIN THE DROP LIST
+      </h2>
+      <p class="font-sans text-sm sm:text-base text-neutral-100 max-w-xl mx-auto mb-8 font-medium">
+        Drop your email below to get instant alerts for limited collections and member-only secret sales.
+      </p>
+
+      <form id="newsletter-form" onsubmit="handleNewsletterSubmit(event)" class="space-y-4 max-w-md mx-auto text-left">
+        <div>
+          <label class="block font-mono text-xs uppercase mb-1 font-bold">Email *</label>
+          <input type="email" required id="newsletter-email" placeholder="Enter your email"
+            class="w-full px-4 py-3 bg-white text-black font-mono text-sm border-2 border-black focus:outline-none">
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <input type="checkbox" id="newsletter-consent" required
+            class="w-4 h-4 rounded-none accent-black border-2 border-black">
+          <label for="newsletter-consent" class="font-mono text-xs uppercase select-none">
+            I want to subscribe to your newsletter. *
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-black text-white font-display text-2xl uppercase tracking-wider py-4 hover:bg-white hover:text-black transition-colors border-2 border-black shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]">
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER (100% WORKABLE CONTACTS & LINKS) ================= -->
+  <footer class="bg-solasta-red text-white pt-16 pb-12 px-6 border-b-2 border-black">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/20">
+        <div class="md:col-span-5 space-y-4">
+          <span class="font-display text-4xl tracking-wider block">[SOLASTA]</span>
+          <p class="font-display text-2xl uppercase leading-tight max-w-sm">
+            A Curated Drop For City Rebels And Everyday Legends
+          </p>
+          <div class="flex items-center space-x-4 pt-2">
+            <svg class="w-10 h-10 stroke-current text-white fill-none" viewBox="0 0 24 24" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20" />
+            </svg>
+            <span class="font-mono text-xs uppercase tracking-wider font-semibold border-l-2 border-white pl-4">
+              Designed for intentional living.
+            </span>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-3 font-mono text-xs">
+          <h4 class="font-display text-lg uppercase tracking-wider border-b border-white/30 pb-1">Contact</h4>
+          <p class="text-neutral-100">
+            <a href="https://maps.google.com/?q=500+Terry+Francine+St,+San+Francisco,+CA+94158" target="_blank"
+              rel="noopener" class="hover:underline">
+              500 Terry Francine St<br>San Francisco, CA 94158 ↗
+            </a>
+          </p>
+          <p class="text-neutral-100">
+            <a href="tel:+11234567890" onclick="showToast('DIALING DISPATCH DESK: 123-456-7890')"
+              class="hover:underline">123-456-7890</a>
+          </p>
+          <p class="text-neutral-100">
+            <a href="mailto:info@mysite.com?subject=SOLASTA%20Customer%20Inquiry"
+              onclick="showToast('OPENING EMAIL CLIENT: info@mysite.com')"
+              class="underline hover:text-black">info@mysite.com</a>
+          </p>
+          <button onclick="openContactModal()"
+            class="mt-2 bg-black text-white px-3 py-1.5 uppercase font-bold text-[10px] hover:bg-white hover:text-black transition">
+            Send Direct Message →
+          </button>
+        </div>
+
+        <div class="md:col-span-2 space-y-3 font-mono text-xs">
+          <h4 class="font-display text-lg uppercase tracking-wider border-b border-white/30 pb-1">Follow</h4>
+          <ul class="space-y-2 uppercase">
+            <li><a href="https://facebook.com" target="_blank" rel="noopener"
+                onclick="showToast('REDIRECTING TO SOLASTA FACEBOOK')" class="hover:underline">Facebook ↗</a></li>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener"
+                onclick="showToast('REDIRECTING TO @SOLASTA.URBAN')" class="hover:underline">Instagram ↗</a></li>
+            <li><a href="https://tiktok.com" target="_blank" rel="noopener"
+                onclick="showToast('REDIRECTING TO SOLASTA TIKTOK')" class="hover:underline">TikTok ↗</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-2 space-y-3 font-mono text-xs">
+          <h4 class="font-display text-lg uppercase tracking-wider border-b border-white/30 pb-1">Legal</h4>
+          <ul class="space-y-1.5 uppercase text-neutral-200">
+            <li><button onclick="openLegalModal('Privacy Policy')" class="hover:underline uppercase text-left">Privacy
+                Policy</button></li>
+            <li><button onclick="openLegalModal('Terms & Conditions')" class="hover:underline uppercase text-left">Terms
+                & Conditions</button></li>
+            <li><button onclick="openLegalModal('Refund Policy')" class="hover:underline uppercase text-left">Refund
+                Policy</button></li>
+            <li><button onclick="openLegalModal('Shipping Policy')" class="hover:underline uppercase text-left">Shipping
+                Policy</button></li>
+            <li><button onclick="openLegalModal('Accessibility')"
+                class="hover:underline uppercase text-left">Accessibility</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-center font-mono text-xs text-white/70 gap-4">
+        <span>© 2035 by Solasta. All rights reserved.</span>
+        <span>Urban Utility Architecture // SS35</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= UNIFIED LOGIN MODAL (CONSUMER VS ADMIN VERIFICATION) ================= -->
+  <div id="auth-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-md p-6 shadow-[10px_10px_0px_0px_rgba(211,64,27,1)] relative">
+      <div class="flex justify-between items-center border-b-2 border-black pb-3 mb-5">
+        <h3 id="auth-title" class="font-display text-2xl uppercase tracking-wider">[SYSTEM ACCESS GATE]</h3>
+        <button onclick="closeAuthModal()" class="font-mono text-lg font-bold hover:text-solasta-red">✕</button>
+      </div>
+
+      <!-- Role Verification Switcher: CONSUMER vs ADMIN -->
+      <div class="mb-5">
+        <span class="block font-mono text-[10px] font-bold uppercase text-neutral-500 mb-1.5">1. Select Account Role
+          Verification</span>
+        <div class="grid grid-cols-2 border-2 border-black font-mono text-xs font-bold uppercase">
+          <button type="button" id="role-btn-consumer" onclick="setLoginRole('consumer')"
+            class="py-2.5 bg-black text-white transition">
+            Consumer Portal
+          </button>
+          <button type="button" id="role-btn-admin" onclick="setLoginRole('admin')"
+            class="py-2.5 bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition">
+            Admin Console ⚙
+          </button>
+        </div>
+      </div>
+
+      <!-- Consumer Sub-Tabs (Login vs Register) -->
+      <div id="consumer-mode-tabs" class="flex border-2 border-black mb-5 font-mono text-xs font-bold uppercase">
+        <button type="button" id="auth-tab-login" onclick="toggleAuthMode('login')"
+          class="flex-1 py-2 bg-solasta-red text-white">Sign In</button>
+        <button type="button" id="auth-tab-register" onclick="toggleAuthMode('register')"
+          class="flex-1 py-2 bg-white text-black">New Account</button>
+      </div>
+
+      <!-- Admin Credentials Info Box (Shown only when Admin Role selected) -->
+      <div id="admin-role-notice"
+        class="hidden mb-4 p-3 bg-neutral-900 text-white font-mono text-[11px] border-l-4 border-solasta-red">
+        <div class="font-bold text-solasta-red uppercase">ROOT ADMIN VERIFICATION REQUIRED</div>
+        <div class="text-neutral-300 mt-1">Admin Email: <span class="text-white font-bold">admin@solasta.io</span></div>
+        <div class="text-neutral-300">Enter the master password configured on the server.</div>
+      </div>
+
+      <form id="auth-form" onsubmit="handleUnifiedAuthSubmit(event)" class="space-y-4 font-mono text-xs">
+        <div id="auth-name-container" class="hidden">
+          <label class="block font-bold mb-1 uppercase">Full Name *</label>
+          <input id="auth-name" type="text" placeholder="Prithivi Balaji"
+            class="w-full p-2.5 border-2 border-black focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold mb-1 uppercase">Email Address *</label>
+          <input id="auth-email" required type="email" placeholder="user@solasta.io"
+            class="w-full p-2.5 border-2 border-black focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold mb-1 uppercase">Password *</label>
+          <input id="auth-pass" required type="password" placeholder="••••••••"
+            class="w-full p-2.5 border-2 border-black focus:outline-none">
+        </div>
+        <button type="submit" id="auth-submit-btn"
+          class="w-full bg-black text-white hover:bg-solasta-red py-3.5 uppercase font-bold tracking-widest transition border-2 border-black">
+          Verify & Enter Storefront →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PRODUCT DETAIL MODAL (WITH SIZE SELECTOR) ================= -->
+  <div id="product-detail-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-2xl shadow-[8px_8px_0px_0px_rgba(211,64,27,1)] relative flex flex-col md:flex-row overflow-hidden">
+      <div class="w-full md:w-1/2 bg-neutral-100 aspect-square border-b-2 md:border-b-0 md:border-r-2 border-black">
+        <img id="detail-modal-img" src="" alt="Product" class="w-full h-full object-cover">
+      </div>
+      <div class="w-full md:w-1/2 p-6 flex flex-col justify-between font-mono">
+        <div>
+          <div class="flex justify-between items-start mb-2">
+            <span id="detail-modal-tag"
+              class="text-[10px] bg-solasta-red text-white font-bold px-2 py-0.5 uppercase">Best Seller</span>
+            <button onclick="closeProductDetailModal()" class="text-xl font-bold hover:text-solasta-red">✕</button>
+          </div>
+          <h2 id="detail-modal-title" class="font-display text-3xl uppercase tracking-wider text-black mb-1">Item Title
+          </h2>
+          <div class="flex items-center justify-between mb-4">
+            <p id="detail-modal-price" class="text-xl font-bold text-solasta-red">₹0.00</p>
+            <span id="detail-modal-stock"
+              class="text-[11px] bg-neutral-100 border border-black px-2 py-0.5 font-bold">IN STOCK</span>
+          </div>
+          <p id="detail-modal-desc" class="text-xs text-neutral-600 mb-4 font-sans leading-relaxed">
+            Heavyweight urban fabric crafted for supreme fit and daily mobility.
+          </p>
+
+          <!-- Size Selector -->
+          <div class="mb-5">
+            <span class="block text-[10px] font-bold uppercase mb-1.5">Select Size:</span>
+            <div class="grid grid-cols-4 gap-2 text-xs font-bold" id="modal-size-selector">
+              <button type="button" onclick="selectProductSize('S', this)"
+                class="size-opt border-2 border-black py-1.5 bg-white hover:bg-black hover:text-white">S</button>
+              <button type="button" onclick="selectProductSize('M', this)"
+                class="size-opt border-2 border-black py-1.5 bg-black text-white">M</button>
+              <button type="button" onclick="selectProductSize('L', this)"
+                class="size-opt border-2 border-black py-1.5 bg-white hover:bg-black hover:text-white">L</button>
+              <button type="button" onclick="selectProductSize('XL', this)"
+                class="size-opt border-2 border-black py-1.5 bg-white hover:bg-black hover:text-white">XL</button>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <button id="detail-modal-add-btn"
+            class="w-full bg-black text-white hover:bg-solasta-red uppercase font-bold text-xs py-3 tracking-widest border-2 border-black transition">
+            + Add To Shopping Bag
+          </button>
+          <button onclick="closeProductDetailModal()"
+            class="w-full border-2 border-black text-xs py-2 uppercase hover:bg-neutral-100">
+            Back to Catalog
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHOPPING CART SLIDE-OVER DRAWER ================= -->
+  <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)"
+    class="fixed inset-0 bg-black/70 z-50 hidden transition-opacity"></div>
+  <aside id="cart-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l-2 border-black z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+    <div class="p-6 border-b-2 border-black flex items-center justify-between bg-solasta-surface">
+      <div class="flex items-center space-x-3">
+        <span class="font-display text-2xl uppercase">Shopping Bag</span>
+        <span id="drawer-counter" class="font-mono text-xs bg-black text-white px-2 py-0.5 font-bold">0 ITEMS</span>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="font-mono text-lg font-bold hover:text-solasta-red">✕</button>
+    </div>
+
+    <!-- Items List -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <!-- Calculations & Actions -->
+    <div class="p-6 border-t-2 border-black bg-solasta-surface space-y-3 font-mono text-xs">
+      <div class="flex justify-between">
+        <span>SUBTOTAL:</span>
+        <span id="cart-subtotal" class="font-bold text-sm">₹0.00</span>
+      </div>
+      <div id="cart-discount-row" class="hidden flex justify-between text-green-700 font-bold">
+        <span>URBAN15 PROMO (15% OFF):</span>
+        <span id="cart-discount-amount">-₹0.00</span>
+      </div>
+      <div class="flex justify-between text-neutral-500">
+        <span>EXPRESS SHIPPING:</span>
+        <span>FREE</span>
+      </div>
+      <div class="border-t border-black pt-2 flex justify-between text-base font-bold text-black">
+        <span>FINAL TOTAL:</span>
+        <span id="cart-total-calc" class="text-solasta-red">₹0.00</span>
+      </div>
+      <button onclick="openCheckoutModal()"
+        class="w-full bg-solasta-red hover:bg-black text-white font-display text-xl uppercase py-4 transition shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        PROCEED TO CHECKOUT →
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= ADD PRODUCT SLIDE-OVER DRAWER ================= -->
+  <div id="add-product-overlay" onclick="toggleAddProductDrawer(false)"
+    class="fixed inset-0 bg-black/70 z-[60] hidden transition-opacity backdrop-blur-sm"></div>
+  <aside id="add-product-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-3xl bg-white border-l-2 border-black z-[65] transform translate-x-full transition-transform duration-300 flex flex-col justify-between overflow-y-auto">
+    <!-- Drawer Header -->
+    <div class="p-6 border-b-2 border-black flex items-center justify-between bg-solasta-surface sticky top-0 z-10">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-solasta-red rounded-full animate-ping"></span>
+          <span class="font-mono text-xs text-solasta-red font-bold uppercase tracking-wider">// SELLER CONSOLE</span>
+        </div>
+        <h3 class="font-display text-3xl uppercase tracking-wide text-black mt-0.5">Add New Product</h3>
+      </div>
+      <button onclick="toggleAddProductDrawer(false)"
+        class="border-2 border-black w-9 h-9 flex items-center justify-center font-bold text-lg hover:bg-black hover:text-white transition">✕</button>
+    </div>
+
+    <!-- Drawer Body: Two Column Form & Live Preview -->
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1">
+      <!-- Form Column -->
+      <form id="add-product-form" onsubmit="submitNewProduct(event)" class="lg:col-span-7 space-y-4">
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Product Title / Name *</label>
+          <input id="add-prod-title" required type="text" oninput="updateLivePreview()"
+            placeholder="e.g. Acid-Wash Utility Hoodie"
+            class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-xs uppercase font-bold mb-1">Price (₹) *</label>
+            <input id="add-prod-price" required type="number" step="1" min="0" oninput="updateLivePreview()"
+              placeholder="e.g. 1499"
+              class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+          </div>
+          <div>
+            <label class="block font-mono text-xs uppercase font-bold mb-1">Stock Units *</label>
+            <input id="add-prod-stock" required type="number" min="0" value="15" oninput="updateLivePreview()"
+              class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Category / Tag *</label>
+          <select id="add-prod-tag" onchange="updateLivePreview()"
+            class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red bg-white">
+            <option value="New Arrival" selected>New Arrival</option>
+            <option value="Best Seller">Best Seller</option>
+            <option value="Last Chance">Last Chance</option>
+            <option value="Limited Run">Limited Run</option>
+            <option value="Workout">Workout</option>
+            <option value="Streetwear">Streetwear</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="font-mono text-xs uppercase font-bold">Image URL</label>
+            <span class="text-[10px] font-mono text-neutral-500">Pick preset or paste URL</span>
+          </div>
+          <input id="add-prod-image" type="url" oninput="updateLivePreview()"
+            placeholder="https://images.unsplash.com/..."
+            class="w-full px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none focus:border-solasta-red" />
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setPresetImage('hoodie')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🧥
+              Hoodie</button>
+            <button type="button" onclick="setPresetImage('tee')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">👕
+              Tee</button>
+            <button type="button" onclick="setPresetImage('shorts')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🩳
+              Shorts</button>
+            <button type="button" onclick="setPresetImage('bandana')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🧢
+              Bandana</button>
+            <button type="button" onclick="setPresetImage('cargo')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">👖
+              Cargo</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Description</label>
+          <textarea id="add-prod-desc" rows="3" oninput="updateLivePreview()"
+            placeholder="Fabric weight, fit silhouette, aesthetic notes..."
+            class="w-full px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none focus:border-solasta-red"></textarea>
+        </div>
+
+        <button type="submit" id="btn-publish-product"
+          class="w-full bg-solasta-red hover:bg-black text-white font-display text-2xl uppercase tracking-wider py-4 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2">
+          <span>Publish To Storefront</span>
+          <span>→</span>
+        </button>
+      </form>
+
+      <!-- Live Preview Column -->
+      <div
+        class="lg:col-span-5 flex flex-col justify-between border-2 border-black p-4 bg-solasta-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-black">
+            <span class="font-mono text-xs font-bold text-solasta-red uppercase tracking-wider">● Live Card
+              Preview</span>
+            <span class="font-mono text-[10px] text-neutral-500 uppercase">Exact Storefront Spec</span>
+          </div>
+
+          <!-- Preview Card Box -->
+          <div id="preview-card-box"
+            class="border-2 border-black bg-white flex flex-col justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div class="relative bg-neutral-100 overflow-hidden border-b-2 border-black aspect-square">
+              <span id="preview-card-tag"
+                class="absolute top-3 left-3 bg-solasta-red text-white font-mono text-[10px] uppercase font-bold px-2 py-0.5 tracking-wider z-10">
+                New Arrival
+              </span>
+              <span id="preview-card-stock"
+                class="absolute top-3 right-3 bg-black text-white font-mono text-[10px] uppercase px-2 py-0.5 z-10">
+                15 LEFT
+              </span>
+              <img id="preview-card-image"
+                src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80"
+                alt="Product Preview"
+                class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-500" />
+            </div>
+            <div class="p-4 flex flex-col flex-1 justify-between">
+              <div>
+                <h3 id="preview-card-title"
+                  class="font-display uppercase text-2xl tracking-wide text-black mb-1 line-clamp-1">
+                  Product Name Here
+                </h3>
+                <p id="preview-card-price" class="font-mono text-base font-bold text-solasta-red mb-3">
+                  ₹1,499.00
+                </p>
+                <p id="preview-card-desc" class="font-sans text-xs text-neutral-600 line-clamp-2 mb-4">
+                  Fabric weight, fit silhouette, aesthetic notes...
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 font-mono text-xs font-bold uppercase">
+                <div class="border-2 border-black bg-neutral-100 text-center py-2 text-neutral-600">Inspect</div>
+                <div class="border-2 border-black bg-black text-white text-center py-2">+ Add (M)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-neutral-300 font-mono text-[11px] text-neutral-500 text-center">
+          Persists to <code class="text-black font-bold">seed-products.json</code> & instant reactive storefront
+          injection.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= EDIT & UPDATE PRODUCT SLIDE-OVER DRAWER (ADMIN ONLY) ================= -->
+  <div id="edit-product-overlay" onclick="toggleEditProductDrawer(false)"
+    class="fixed inset-0 bg-black/70 z-[60] hidden transition-opacity backdrop-blur-sm"></div>
+  <aside id="edit-product-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-3xl bg-white border-l-2 border-black z-[65] transform translate-x-full transition-transform duration-300 flex flex-col justify-between overflow-y-auto">
+    <!-- Drawer Header -->
+    <div class="p-6 border-b-2 border-black flex items-center justify-between bg-solasta-surface sticky top-0 z-10">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-amber-500 rounded-full animate-ping"></span>
+          <span class="font-mono text-xs text-amber-700 font-bold uppercase tracking-wider">// ADMIN PRODUCT
+            CONTROL</span>
+        </div>
+        <h3 class="font-display text-3xl uppercase tracking-wide text-black mt-0.5">Edit & Update Product</h3>
+      </div>
+      <button onclick="toggleEditProductDrawer(false)"
+        class="border-2 border-black w-9 h-9 flex items-center justify-center font-bold text-lg hover:bg-black hover:text-white transition">✕</button>
+    </div>
+
+    <!-- Drawer Body: Two Column Form & Live Preview -->
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1">
+      <!-- Form Column -->
+      <form id="edit-product-form" onsubmit="submitEditProduct(event)" class="lg:col-span-7 space-y-4">
+        <input type="hidden" id="edit-prod-id" />
+
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Product Title / Name *</label>
+          <input id="edit-prod-title" required type="text" oninput="updateEditLivePreview()"
+            placeholder="e.g. Forest Bermuda Shorts"
+            class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-xs uppercase font-bold mb-1">Price (₹) *</label>
+            <input id="edit-prod-price" required type="number" step="0.01" min="0" oninput="updateEditLivePreview()"
+              placeholder="e.g. 899"
+              class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+          </div>
+          <div>
+            <label class="block font-mono text-xs uppercase font-bold mb-1">Stock Units *</label>
+            <input id="edit-prod-stock" required type="number" min="0" oninput="updateEditLivePreview()"
+              class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Category / Tag *</label>
+          <select id="edit-prod-tag" onchange="updateEditLivePreview()"
+            class="w-full px-3 py-2.5 border-2 border-black font-mono text-sm focus:outline-none focus:border-solasta-red bg-white">
+            <option value="New Arrival">New Arrival</option>
+            <option value="Best Seller">Best Seller</option>
+            <option value="Last Chance">Last Chance</option>
+            <option value="Limited Run">Limited Run</option>
+            <option value="Workout">Workout</option>
+            <option value="Streetwear">Streetwear</option>
+            <option value="Outerwear">Outerwear</option>
+            <option value="Hoodies">Hoodies</option>
+            <option value="Tops">Tops</option>
+            <option value="Bottoms">Bottoms</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="font-mono text-xs uppercase font-bold">Image URL *</label>
+            <span class="text-[10px] font-mono text-neutral-500">Pick preset or paste URL</span>
+          </div>
+          <input id="edit-prod-image" required type="url" oninput="updateEditLivePreview()"
+            placeholder="https://images.unsplash.com/..."
+            class="w-full px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none focus:border-solasta-red" />
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setEditPresetImage('hoodie')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🧥
+              Hoodie</button>
+            <button type="button" onclick="setEditPresetImage('tee')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">👕
+              Tee</button>
+            <button type="button" onclick="setEditPresetImage('shorts')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🩳
+              Shorts</button>
+            <button type="button" onclick="setEditPresetImage('bandana')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">🧢
+              Bandana</button>
+            <button type="button" onclick="setEditPresetImage('cargo')"
+              class="font-mono text-[10px] uppercase font-bold px-2 py-1 border border-black bg-neutral-100 hover:bg-black hover:text-white transition">👖
+              Cargo</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase font-bold mb-1">Description</label>
+          <textarea id="edit-prod-desc" rows="3" oninput="updateEditLivePreview()"
+            placeholder="Fabric weight, fit silhouette, aesthetic notes..."
+            class="w-full px-3 py-2 border-2 border-black font-mono text-xs focus:outline-none focus:border-solasta-red"></textarea>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <button type="submit" id="btn-update-product"
+            class="flex-1 bg-amber-400 hover:bg-black hover:text-white text-black font-display text-xl uppercase tracking-wider py-3.5 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2">
+            <span>Update Product In Database</span>
+            <span>✓</span>
+          </button>
+          <button type="button" onclick="confirmDeleteFromEditDrawer()"
+            class="border-2 border-black bg-neutral-100 text-red-600 hover:bg-red-600 hover:text-white font-mono text-xs font-bold px-4 py-3.5 uppercase transition">
+            Delete Item
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Preview Column -->
+      <div
+        class="lg:col-span-5 flex flex-col justify-between border-2 border-black p-4 bg-solasta-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-black">
+            <span class="font-mono text-xs font-bold text-amber-700 uppercase tracking-wider">● Updated Card
+              Preview</span>
+            <span class="font-mono text-[10px] text-neutral-500">Live Reaction</span>
+          </div>
+
+          <!-- Preview Card -->
+          <div
+            class="border-2 border-black bg-white flex flex-col justify-between shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div class="relative bg-neutral-100 overflow-hidden border-b-2 border-black aspect-square">
+              <span id="edit-preview-card-tag"
+                class="absolute top-3 left-3 bg-solasta-red text-white font-mono text-[10px] uppercase font-bold px-2 py-0.5 tracking-wider z-10">
+                New Arrival
+              </span>
+              <span id="edit-preview-card-stock"
+                class="absolute top-3 right-3 bg-black text-white font-mono text-[10px] uppercase px-2 py-0.5 z-10">
+                15 LEFT
+              </span>
+              <img id="edit-preview-card-image"
+                src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80"
+                alt="Product Preview" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 flex flex-col flex-1 justify-between">
+              <div>
+                <h3 id="edit-preview-card-title"
+                  class="font-display uppercase text-2xl tracking-wide text-black mb-1 line-clamp-1">
+                  Product Name Here
+                </h3>
+                <p id="edit-preview-card-price" class="font-mono text-base font-bold text-solasta-red mb-3">
+                  ₹1,499.00
+                </p>
+                <p id="edit-preview-card-desc" class="font-sans text-xs text-neutral-600 line-clamp-2 mb-4">
+                  Fabric weight, fit silhouette, aesthetic notes...
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 font-mono text-xs font-bold uppercase">
+                <div class="border-2 border-black bg-neutral-100 text-center py-2 text-neutral-600">Inspect</div>
+                <div class="border-2 border-black bg-black text-white text-center py-2">+ Add (M)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-neutral-300 font-mono text-[11px] text-neutral-500 text-center">
+          Saves changes directly to <code class="text-black font-bold">seed-products.json</code> and live storefront.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= CHECKOUT & SIMULATED ORDER CONFIRMATION ================= -->
+  <div id="checkout-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-[8px_8px_0px_0px_rgba(211,64,27,1)] font-mono text-xs">
+
+      <div class="flex justify-between items-center border-b-2 border-black pb-4 mb-6">
+        <div>
+          <h2 class="font-display text-3xl uppercase tracking-wider text-black">[SECURE CHECKOUT // DISPATCH]</h2>
+          <p class="text-neutral-500 text-[11px]">Confirm selected products & shipping destination</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="text-xl font-bold hover:text-solasta-red">✕</button>
+      </div>
+
+      <form onsubmit="processFinalOrder(event)">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <!-- Customer Details -->
+          <div class="space-y-3">
+            <span class="font-bold text-solasta-red uppercase block">// 1. SHIPPING RECIPIENT</span>
+            <div>
+              <label class="block mb-1 font-bold">RECIPIENT NAME *</label>
+              <input id="checkout-name" required type="text" placeholder="Alex Rivers"
+                class="w-full p-2 border-2 border-black focus:outline-none">
+            </div>
+            <div>
+              <label class="block mb-1 font-bold">CONTACT EMAIL *</label>
+              <input id="checkout-email" required type="email" placeholder="alex@solasta.io"
+                class="w-full p-2 border-2 border-black focus:outline-none">
+            </div>
+            <div>
+              <label class="block mb-1 font-bold">DELIVERY ADDRESS *</label>
+              <input id="checkout-address" required type="text" placeholder="500 Terry Francine St, San Francisco, CA"
+                class="w-full p-2 border-2 border-black focus:outline-none">
+            </div>
+            <div>
+              <label class="block mb-1 font-bold">PAYMENT METHOD</label>
+              <select id="checkout-payment" class="w-full p-2 border-2 border-black bg-white focus:outline-none">
+                <option value="Card (Encrypted)">Credit / Debit Card (Encrypted)</option>
+                <option value="UPI / Instant Pay">UPI / Instant Express Pay</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Selected Products Confirmation Summary -->
+          <div class="border-2 border-black p-4 bg-solasta-surface flex flex-col justify-between">
+            <div>
+              <span class="font-bold uppercase block mb-2">// 2. BASKET VERIFICATION</span>
+              <div id="checkout-summary-items" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="border-t border-black pt-3 mt-3 space-y-1">
+              <div id="checkout-discount-note" class="hidden text-green-700 font-bold text-[11px]">✓ URBAN15 15%
+                Discount Applied</div>
+              <div class="flex justify-between font-bold text-sm">
+                <span>FINAL PAYABLE:</span>
+                <span id="checkout-final-sum" class="text-solasta-red text-base">₹0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-black text-white hover:bg-solasta-red font-display text-2xl uppercase tracking-wider py-4 transition shadow-[4px_4px_0px_0px_rgba(211,64,27,1)]">
+          Authorize & Place Order →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ORDER INVOICE POPUP CONFIRMATION MODAL ================= -->
+  <div id="order-invoice-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-lg p-6 sm:p-8 font-mono text-xs shadow-[10px_10px_0px_0px_rgba(211,64,27,1)]">
+      <div class="text-center pb-4 border-b-2 border-black mb-4">
+        <div class="barcode-lines w-48 mx-auto mb-2"></div>
+        <span class="bg-black text-white px-3 py-1 font-bold uppercase text-[10px]">ORDER DISPATCH INITIATED</span>
+        <h2 id="invoice-id" class="font-display text-3xl uppercase tracking-wide mt-2">ORD-8932</h2>
+        <p class="text-neutral-500">Saved to SOLASTA Database</p>
+      </div>
+
+      <div class="space-y-2 mb-6">
+        <div class="flex justify-between"><span>CUSTOMER:</span><span id="invoice-customer" class="font-bold"></span>
+        </div>
+        <div class="flex justify-between"><span>DESTINATION:</span><span id="invoice-address" class="font-bold"></span>
+        </div>
+        <div class="flex justify-between"><span>TIMESTAMP:</span><span id="invoice-date" class="font-bold"></span></div>
+        <div class="border-t border-neutral-300 pt-2 font-bold">ITEMS MANIFEST:</div>
+        <div id="invoice-items" class="bg-solasta-surface p-2 border border-black space-y-1"></div>
+        <div class="flex justify-between text-sm font-bold pt-2 border-t border-black">
+          <span>AMOUNT SETTLED:</span>
+          <span id="invoice-total" class="text-solasta-red"></span>
+        </div>
+      </div>
+
+      <button onclick="window.print()"
+        class="w-full mb-2 bg-neutral-200 hover:bg-black hover:text-white text-black font-mono text-xs uppercase font-bold py-3 border-2 border-black transition flex items-center justify-center gap-2">
+        <span>🖨</span>
+        <span>Print Receipt / Save PDF</span>
+      </button>
+      <button onclick="closeInvoiceModal()"
+        class="w-full bg-black text-white py-3 uppercase font-bold tracking-widest hover:bg-solasta-red transition">
+        Dismiss & Return to Storefront
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= CONTACT / SUPPORT MODAL ================= -->
+  <div id="contact-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-md p-6 shadow-[8px_8px_0px_0px_rgba(211,64,27,1)] font-mono text-xs">
+      <div class="flex justify-between items-center border-b-2 border-black pb-3 mb-4">
+        <h3 class="font-display text-2xl uppercase tracking-wider">[DISPATCH // CONTACT US]</h3>
+        <button onclick="closeContactModal()" class="font-bold text-lg hover:text-solasta-red">✕</button>
+      </div>
+      <p class="text-neutral-600 mb-4">Direct message our flagship team. All inquiries are logged into the Admin Console
+        & Excel Database.</p>
+      <form onsubmit="handleContactSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block font-bold mb-1 uppercase">Your Name *</label>
+          <input id="contact-name" required type="text" placeholder="Jordan Lee"
+            class="w-full p-2 border-2 border-black focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold mb-1 uppercase">Your Email *</label>
+          <input id="contact-email" required type="email" placeholder="jordan@urban.io"
+            class="w-full p-2 border-2 border-black focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold mb-1 uppercase">Subject *</label>
+          <select id="contact-subject" class="w-full p-2 border-2 border-black bg-white focus:outline-none">
+            <option value="Order Status / Tracking">Order Status / Tracking</option>
+            <option value="Size Exchange Request">Size Exchange Request</option>
+            <option value="Wholesale / Collab Inquiry">Wholesale / Collab Inquiry</option>
+            <option value="General Support">General Support</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1 uppercase">Message *</label>
+          <textarea id="contact-message" required rows="3" placeholder="How can we assist your drop?"
+            class="w-full p-2 border-2 border-black focus:outline-none"></textarea>
+        </div>
+        <button type="submit"
+          class="w-full bg-black text-white hover:bg-solasta-red py-3 uppercase font-bold tracking-widest transition border-2 border-black">
+          Transmit Message →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ORDER LOOKUP MODAL ================= -->
+  <div id="order-lookup-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-md p-6 shadow-[8px_8px_0px_0px_rgba(211,64,27,1)] font-mono text-xs">
+      <div class="flex justify-between items-center border-b-2 border-black pb-3 mb-4">
+        <h3 class="font-display text-2xl uppercase tracking-wider">[TRACK DISPATCH]</h3>
+        <button onclick="closeOrderLookupModal()" class="font-bold text-lg hover:text-solasta-red">✕</button>
+      </div>
+      <form onsubmit="handleOrderLookup(event)" class="space-y-3">
+        <div>
+          <label class="block font-bold mb-1 uppercase">Order ID or Email *</label>
+          <input id="lookup-query" required type="text" placeholder="e.g. ORD-9201 or email"
+            class="w-full p-2.5 border-2 border-black focus:outline-none">
+        </div>
+        <button type="submit"
+          class="w-full bg-black text-white hover:bg-solasta-red py-3 uppercase font-bold transition">
+          Locate Shipment →
+        </button>
+      </form>
+      <div id="lookup-result" class="mt-4 hidden border-2 border-black p-3 bg-solasta-surface"></div>
+    </div>
+  </div>
+
+  <!-- ================= LEGAL POLICY MODAL ================= -->
+  <div id="legal-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div
+      class="bg-white border-2 border-black w-full max-w-lg p-6 shadow-[8px_8px_0px_0px_rgba(211,64,27,1)] font-mono text-xs">
+      <div class="flex justify-between items-center border-b-2 border-black pb-3 mb-4">
+        <h3 id="legal-modal-title" class="font-display text-2xl uppercase tracking-wider text-solasta-red">POLICY</h3>
+        <button onclick="closeLegalModal()" class="font-bold text-lg">✕</button>
+      </div>
+      <div id="legal-modal-body" class="space-y-3 text-neutral-700 leading-relaxed font-sans text-sm"></div>
+      <button onclick="closeLegalModal()" class="mt-6 w-full bg-black text-white py-2.5 uppercase font-bold">Acknowledge
+        & Close</button>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN MANAGEMENT PANEL (FULL ANALYTICS + EXCEL DB) ================= -->
+  <div id="admin-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-2 sm:p-6">
+    <div
+      class="bg-white border-2 border-black w-full max-w-6xl h-[94vh] flex flex-col shadow-[12px_12px_0px_0px_rgba(211,64,27,1)] overflow-hidden">
+
+      <!-- Admin Top Bar -->
+      <div
+        class="bg-black text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-black">
+        <div class="flex items-center space-x-3">
+          <span class="font-display text-2xl tracking-widest text-solasta-red">[SOLASTA // EXECUTIVE ADMIN]</span>
+          <span class="font-mono text-[10px] bg-solasta-red text-white px-2 py-0.5 uppercase font-bold">VERIFIED
+            ROOT</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- REAL EXCEL WORKBOOK EXPORT -->
+          <button onclick="exportMasterExcelDatabase()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold px-4 py-2 uppercase tracking-wider transition flex items-center gap-2">
+            <span>📊 EXPORT MASTER EXCEL (.XLSX)</span>
+          </button>
+          <button onclick="toggleAdminPanel(false)"
+            class="text-white hover:text-solasta-red font-mono text-xl font-bold px-2">✕</button>
+        </div>
+      </div>
+
+      <!-- OVERALL WEBSITE KPI METRICS DASHBOARD -->
+      <div
+        class="bg-neutral-900 text-white px-6 py-4 grid grid-cols-2 sm:grid-cols-5 gap-3 border-b-2 border-black font-mono">
+        <div class="border border-neutral-700 p-3 bg-black">
+          <span class="text-[10px] text-neutral-400 block">TOTAL REVENUE</span>
+          <span id="kpi-revenue" class="font-display text-2xl text-emerald-400 tracking-wide">₹0.00</span>
+        </div>
+        <div class="border border-neutral-700 p-3 bg-black">
+          <span class="text-[10px] text-neutral-400 block">TOTAL ORDERS</span>
+          <span id="kpi-orders" class="font-display text-2xl text-white tracking-wide">0</span>
+        </div>
+        <div class="border border-neutral-700 p-3 bg-black">
+          <span class="text-[10px] text-neutral-400 block">CONSUMERS</span>
+          <span id="kpi-users" class="font-display text-2xl text-solasta-red tracking-wide">0</span>
+        </div>
+        <div class="border border-neutral-700 p-3 bg-black">
+          <span class="text-[10px] text-neutral-400 block">ACTIVE CATALOG</span>
+          <span id="kpi-products" class="font-display text-2xl text-white tracking-wide">0</span>
+        </div>
+        <div class="border border-neutral-700 p-3 bg-black col-span-2 sm:col-span-1">
+          <span class="text-[10px] text-neutral-400 block">INQUIRIES & SUBS</span>
+          <span id="kpi-engagement" class="font-display text-2xl text-amber-400 tracking-wide">0</span>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div
+        class="bg-neutral-100 border-b-2 border-black flex px-4 pt-3 gap-2 overflow-x-auto font-mono text-xs font-bold uppercase">
+        <button onclick="switchAdminTab('inventory')" id="tab-btn-inventory"
+          class="admin-tab-btn bg-white border-2 border-black border-b-0 px-4 py-2.5 text-black whitespace-nowrap">
+          Inventory (<span id="admin-badge-count">0</span>)
+        </button>
+        <button onclick="switchAdminTab('orders')" id="tab-btn-orders"
+          class="admin-tab-btn bg-neutral-200 border-2 border-transparent border-b-0 px-4 py-2.5 text-neutral-600 hover:text-black whitespace-nowrap">
+          Orders (<span id="admin-orders-count">0</span>)
+        </button>
+        <button onclick="switchAdminTab('users')" id="tab-btn-users"
+          class="admin-tab-btn bg-neutral-200 border-2 border-transparent border-b-0 px-4 py-2.5 text-neutral-600 hover:text-black whitespace-nowrap">
+          Registered Consumers (<span id="admin-users-count">0</span>)
+        </button>
+        <button onclick="switchAdminTab('messages')" id="tab-btn-messages"
+          class="admin-tab-btn bg-neutral-200 border-2 border-transparent border-b-0 px-4 py-2.5 text-neutral-600 hover:text-black whitespace-nowrap">
+          Contact Inbox (<span id="admin-msgs-count">0</span>)
+        </button>
+        <button onclick="switchAdminTab('subscribers')" id="tab-btn-subscribers"
+          class="admin-tab-btn bg-neutral-200 border-2 border-transparent border-b-0 px-4 py-2.5 text-neutral-600 hover:text-black whitespace-nowrap">
+          Subscribers (<span id="admin-subs-count">0</span>)
+        </button>
+        <button onclick="switchAdminTab('storefront')" id="tab-btn-storefront"
+          class="admin-tab-btn bg-neutral-200 border-2 border-transparent border-b-0 px-4 py-2.5 text-neutral-600 hover:text-black whitespace-nowrap">
+          Excel Sync & Copy
+        </button>
+      </div>
+
+      <!-- Content Views -->
+      <div class="flex-1 overflow-y-auto p-6 bg-white">
+
+        <!-- 1. INVENTORY / PRODUCT MANAGEMENT -->
+        <div id="admin-view-inventory" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Create Product Form -->
+            <div
+              class="lg:col-span-5 border-2 border-black p-5 bg-solasta-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-xl uppercase tracking-wider text-solasta-red">+ Register New Drop</h3>
+                <button type="button" onclick="toggleAddProductDrawer(true)"
+                  class="border border-black bg-black text-white hover:bg-solasta-red font-mono text-[10px] font-bold uppercase px-2 py-1 transition">
+                  Open Live Drawer ↗
+                </button>
+              </div>
+              <form id="admin-add-form" onsubmit="adminAddProduct(event)" class="space-y-3 font-mono text-xs">
+                <div>
+                  <label class="block font-bold mb-1 uppercase">Item Name *</label>
+                  <input id="admin-item-name" required type="text" placeholder="e.g. Acid Cargo Overpants"
+                    class="w-full p-2 border-2 border-black focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold mb-1 uppercase">Price (₹) *</label>
+                    <input id="admin-item-price" required type="number" step="0.01" placeholder="19.99"
+                      class="w-full p-2 border-2 border-black focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1 uppercase">Stock *</label>
+                    <input id="admin-item-stock" required type="number" value="25"
+                      class="w-full p-2 border-2 border-black focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1 uppercase">Badge Tag</label>
+                    <select id="admin-item-tag" class="w-full p-2 border-2 border-black focus:outline-none bg-white">
+                      <option value="Best Seller">Best Seller</option>
+                      <option value="Last Chance">Last Chance</option>
+                      <option value="Limited Run">Limited Run</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1 uppercase">Image Link (Unsplash URL) *</label>
+                  <input id="admin-item-image" required type="url" placeholder="https://images.unsplash.com/..."
+                    class="w-full p-2 border-2 border-black focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold mb-1 uppercase">Description</label>
+                  <input id="admin-item-desc" type="text" placeholder="Heavyweight urban cotton cut..."
+                    class="w-full p-2 border-2 border-black focus:outline-none">
+                </div>
+                <button type="submit"
+                  class="w-full bg-black text-white hover:bg-solasta-red py-3 uppercase font-bold tracking-widest transition border-2 border-black">
+                  + Add Product To Live Catalog & DB
+                </button>
+              </form>
+            </div>
+
+            <!-- Current Catalog Table -->
+            <div class="lg:col-span-7">
+              <div class="flex justify-between items-center mb-3">
+                <span class="font-mono text-xs font-bold uppercase tracking-wider">Active Inventory Control</span>
+                <span class="font-mono text-[11px] text-emerald-700 font-bold">● Synced with LocalStorage & Excel</span>
+              </div>
+              <div class="border-2 border-black divide-y-2 divide-black overflow-hidden" id="admin-inventory-list">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ORDERS MANAGEMENT -->
+        <div id="admin-view-orders" class="hidden space-y-4">
+          <div class="flex justify-between items-center border-b-2 border-black pb-3">
+            <div>
+              <h3 class="font-display text-2xl uppercase">Customer Orders Stream</h3>
+              <p class="font-mono text-xs text-neutral-500">Live order confirmation & fulfillment ledger</p>
+            </div>
+          </div>
+          <div class="border-2 border-black divide-y-2 divide-black" id="admin-orders-list"></div>
+        </div>
+
+        <!-- 3. REGISTERED CONSUMERS -->
+        <div id="admin-view-users" class="hidden space-y-4">
+          <div class="flex justify-between items-center border-b-2 border-black pb-3">
+            <div>
+              <h3 class="font-display text-2xl uppercase">Registered Consumer Accounts</h3>
+              <p class="font-mono text-xs text-neutral-500">All verified customer accounts stored in database</p>
+            </div>
+          </div>
+          <div class="border-2 border-black divide-y-2 divide-black" id="admin-users-list"></div>
+        </div>
+
+        <!-- 4. CONTACT INBOX -->
+        <div id="admin-view-messages" class="hidden space-y-4">
+          <div class="flex justify-between items-center border-b-2 border-black pb-3">
+            <div>
+              <h3 class="font-display text-2xl uppercase">Customer Support & Contact Inbox</h3>
+              <p class="font-mono text-xs text-neutral-500">Messages submitted via website contact portal</p>
+            </div>
+          </div>
+          <div class="border-2 border-black divide-y-2 divide-black" id="admin-messages-list"></div>
+        </div>
+
+        <!-- 5. SUBSCRIBERS -->
+        <div id="admin-view-subscribers" class="hidden space-y-4">
+          <div class="flex justify-between items-center border-b-2 border-black pb-3">
+            <div>
+              <h3 class="font-display text-2xl uppercase">Drop Alert Subscribers</h3>
+              <p class="font-mono text-xs text-neutral-500">Newsletter email database</p>
+            </div>
+          </div>
+          <div class="border-2 border-black divide-y-2 divide-black" id="admin-subscribers-list"></div>
+        </div>
+
+        <!-- 6. EXCEL DATABASE SYNC & STOREFRONT CUSTOMIZER -->
+        <div id="admin-view-storefront" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="border-2 border-black p-5 bg-solasta-surface space-y-4 font-mono text-xs">
+            <h3 class="font-display text-2xl uppercase text-emerald-700">Excel Database Engine (.XLSX)</h3>
+            <p class="text-neutral-600">Export the entire website database (Products, Orders, Users, Subscribers,
+              Contact Messages) into a 5-sheet Excel workbook, or import new products from an Excel file.</p>
+
+            <button onclick="exportMasterExcelDatabase()"
+              class="w-full bg-emerald-700 text-white hover:bg-black py-3 uppercase font-bold tracking-widest transition">
+              Download Full Excel Database (.XLSX)
+            </button>
+
+            <div class="border-t border-black pt-4">
+              <label class="block font-bold mb-1 uppercase">Import Products From Excel (.XLSX)</label>
+              <input type="file" accept=".xlsx, .xls" onchange="importProductsFromExcel(event)"
+                class="w-full p-2 border-2 border-black bg-white">
+              <p class="text-[10px] text-neutral-500 mt-1">Columns supported: Title, Price, Tag, Stock, Image,
+                Description</p>
+            </div>
+
+            <div class="border-t border-black pt-4">
+              <button onclick="resetDemoDatabase()"
+                class="w-full border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white py-2 uppercase font-bold transition">
+                Reset Database to Factory Defaults
+              </button>
+            </div>
+          </div>
+
+          <div class="border-2 border-black p-5 bg-solasta-surface space-y-4 font-mono text-xs">
+            <h3 class="font-display text-2xl uppercase">Live Storefront Customizer</h3>
+            <div>
+              <label class="block font-bold mb-1 uppercase">Top Announcement Ticker</label>
+              <input id="input-ticker" type="text" value="● LIVE DROP // DROP_35 // URBAN CODE"
+                class="w-full p-2 border-2 border-black focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-bold mb-1 uppercase">Hero Stacked Headline</label>
+              <textarea id="input-headline" rows="4"
+                class="w-full p-2 border-2 border-black focus:outline-none font-sans font-bold text-sm">Fresh Cuts And Bold Statement Streetwear Designed For The Ultimate Urban Playground</textarea>
+            </div>
+            <button onclick="saveStorefrontSettings()"
+              class="w-full bg-black text-white hover:bg-solasta-red py-3 uppercase font-bold tracking-widest transition border-2 border-black">
+              Save & Apply Storefront Changes
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="bg-neutral-100 border-t-2 border-black p-3 px-6 flex justify-between items-center font-mono text-xs">
+        <span class="text-neutral-600">SOLASTA STARTUP ENGINE // PERSISTENT EXCEL DB ACTIVE</span>
+        <button onclick="logoutSystem()" class="text-solasta-red font-bold uppercase hover:underline">Logout Admin
+          Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MASTER JAVASCRIPT STATE & EXCEL DATABASE ENGINE ================= -->
+  <script>
+    // Credentials are verified server-side only; email is used just for the role-tab hint.
+    const ADMIN_CREDENTIALS = { email: "admin@solasta.io" };
+    const DEFAULT_DB = {
+      products: [
+        {
+          "id": 1,
+          "title": "Forest Bermuda Shorts",
+          "name": "Forest Bermuda Shorts",
+          "price": 899,
+          "tag": "Best Seller",
+          "category": "Bottoms",
+          "stock": 18,
+          "image": "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80",
+          "desc": "Relaxed heavyweight forest-green cotton fleece shorts with raw hem cut and retro contrast seams.",
+          "description": "Relaxed heavyweight forest-green cotton fleece shorts with raw hem cut and retro contrast seams."
+        },
+        {
+          "id": 2,
+          "title": "LOVE ALWAYS WIN Printed Sweatshirt",
+          "name": "LOVE ALWAYS WIN Printed Sweatshirt",
+          "price": 1299,
+          "tag": "Best Seller",
+          "category": "Hoodies",
+          "stock": 12,
+          "image": "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80",
+          "desc": "High-density screenprint graphic on heavy 450GSM loopback terry cloth. Oversized drop-shoulder aesthetic.",
+          "description": "High-density screenprint graphic on heavy 450GSM loopback terry cloth. Oversized drop-shoulder aesthetic."
+        },
+        {
+          "id": 3,
+          "title": "Camouflage Bandana",
+          "name": "Camouflage Bandana",
+          "price": 399,
+          "tag": "Last Chance",
+          "category": "Accessories",
+          "stock": 7,
+          "image": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80",
+          "desc": "100% ripstop cotton bandana with custom urban camo print and raw stitched edges.",
+          "description": "100% ripstop cotton bandana with custom urban camo print and raw stitched edges."
+        },
+        {
+          "id": 4,
+          "title": "Sonic Tech Utility Cargo Pant",
+          "name": "Sonic Tech Utility Cargo Pant",
+          "price": 1199,
+          "tag": "Streetwear",
+          "category": "Bottoms",
+          "stock": 20,
+          "image": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+          "desc": "Heavyweight reinforced ballistic techwear cargo pants with modular magnetic pockets.",
+          "description": "Heavyweight reinforced ballistic techwear cargo pants with modular magnetic pockets."
+        },
+        {
+          "id": 5,
+          "title": "Cyberpunk Boxy Graphic Tee",
+          "name": "Cyberpunk Boxy Graphic Tee",
+          "price": 699,
+          "tag": "New Arrival",
+          "category": "Tees",
+          "stock": 25,
+          "image": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80",
+          "desc": "280GSM heavy combed cotton with high-density distressed cyberpunk neon screenprint and drop shoulders.",
+          "description": "280GSM heavy combed cotton with high-density distressed cyberpunk neon screenprint and drop shoulders."
+        },
+        {
+          "id": 6,
+          "title": "Acid-Wash Oversized Heavyweight Hoodie",
+          "name": "Acid-Wash Oversized Heavyweight Hoodie",
+          "price": 1599,
+          "tag": "Best Seller",
+          "category": "Hoodies",
+          "stock": 15,
+          "image": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80",
+          "desc": "Vintage mineral-washed 480GSM French terry with double-layered hood, ribbed cuffs, and raw street drape.",
+          "description": "Vintage mineral-washed 480GSM French terry with double-layered hood, ribbed cuffs, and raw street drape."
+        },
+        {
+          "id": 7,
+          "title": "Reflective Tactical Crossbody Bag",
+          "name": "Reflective Tactical Crossbody Bag",
+          "price": 549,
+          "tag": "Accessories",
+          "category": "Accessories",
+          "stock": 14,
+          "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+          "desc": "Weatherproof ballistic Cordura chest rig with Fidlock magnetic closures and 3M reflective accent strips.",
+          "description": "Weatherproof ballistic Cordura chest rig with Fidlock magnetic closures and 3M reflective accent strips."
+        },
+        {
+          "id": 8,
+          "title": "Monochrome Skater Wide-Leg Jeans",
+          "name": "Monochrome Skater Wide-Leg Jeans",
+          "price": 1499,
+          "tag": "Streetwear",
+          "category": "Bottoms",
+          "stock": 11,
+          "image": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80",
+          "desc": "14oz rigid Japanese selvedge denim featuring extreme baggy skater cut, custom rivets, and vintage fade wash.",
+          "description": "14oz rigid Japanese selvedge denim featuring extreme baggy skater cut, custom rivets, and vintage fade wash."
+        },
+        {
+          "id": 9,
+          "title": "Velocity Mesh Training Tank",
+          "name": "Velocity Mesh Training Tank",
+          "price": 599,
+          "tag": "Workout",
+          "category": "Workout",
+          "stock": 19,
+          "image": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=600&q=80",
+          "desc": "Ultra-breathable micro-perforated athletic mesh engineered for gym workouts, moisture wicking, and layering.",
+          "description": "Ultra-breathable micro-perforated athletic mesh engineered for gym workouts, moisture wicking, and layering."
+        },
+        {
+          "id": 10,
+          "title": "Archive Distressed Dad Cap",
+          "name": "Archive Distressed Dad Cap",
+          "price": 449,
+          "tag": "Accessories",
+          "category": "Accessories",
+          "stock": 16,
+          "image": "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80",
+          "desc": "Washed twill 6-panel unstructured dad hat featuring antique brass buckle and tonal SOLASTA urban embroidery.",
+          "description": "Washed twill 6-panel unstructured dad hat featuring antique brass buckle and tonal SOLASTA urban embroidery."
+        }
+      ], users: [], orders: [], subscribers: [], messages: []
+    };
+    let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+    function saveDatabase() { updateAdminKPIs(); }
+
+    // --- SESSION & STATE ---
+    let currentSession = (() => { try { return JSON.parse(sessionStorage.getItem("SOLASTA_SESSION") || "null"); } catch (e) { return null; } })(); // { role: 'consumer' | 'admin', name, email }
+    let selectedLoginRole = 'consumer';
+    let authMode = 'login';
+    let activeCategoryFilter = 'all';
+    let selectedModalSize = 'M';
+    let promoUnlocked = false;
+    let cart = (() => { try { return JSON.parse(localStorage.getItem("SOLASTA_CART_V1") || "[]"); } catch (e) { return []; } })();
+
+    function saveCart() {
+      try { localStorage.setItem("SOLASTA_CART_V1", JSON.stringify(cart)); } catch (e) { }
+    }
+
+    // --- UTILITY: TOAST ---
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-32');
+      setTimeout(() => {
+        toast.classList.add('translate-y-32');
+      }, 3200);
+    }
+
+    // ================= 1. UNIFIED LOGIN VERIFICATION (CONSUMER VS ADMIN) =================
+    function openAuthModal() {
+      if (currentSession) {
+        if (currentSession.role === 'admin') {
+          toggleAdminPanel(true);
+          return;
+        }
+        if (confirm(`Logged in as ${currentSession.name} (${currentSession.email}). Do you want to log out?`)) {
+          logoutSystem();
+        }
+        return;
+      }
+      setLoginRole('consumer');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function setLoginRole(role) {
+      selectedLoginRole = role;
+      const btnConsumer = document.getElementById('role-btn-consumer');
+      const btnAdmin = document.getElementById('role-btn-admin');
+      const consumerTabs = document.getElementById('consumer-mode-tabs');
+      const adminNotice = document.getElementById('admin-role-notice');
+      const nameContainer = document.getElementById('auth-name-container');
+      const emailInput = document.getElementById('auth-email');
+      const passInput = document.getElementById('auth-pass');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (role === 'admin') {
+        btnAdmin.className = "py-2.5 bg-solasta-red text-white transition";
+        btnConsumer.className = "py-2.5 bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition";
+        consumerTabs.classList.add('hidden');
+        nameContainer.classList.add('hidden');
+        adminNotice.classList.remove('hidden');
+        emailInput.value = ADMIN_CREDENTIALS.email;
+        passInput.value = "";
+        passInput.placeholder = "Enter Admin Master Password";
+        submitBtn.innerText = "Verify Admin Credentials →";
+      } else {
+        btnConsumer.className = "py-2.5 bg-black text-white transition";
+        btnAdmin.className = "py-2.5 bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition";
+        consumerTabs.classList.remove('hidden');
+        adminNotice.classList.add('hidden');
+        emailInput.value = "";
+        passInput.value = "";
+        passInput.placeholder = "••••••••";
+        toggleAuthMode(authMode);
+      }
+    }
+
+    function toggleAuthMode(mode) {
+      authMode = mode;
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabRegister = document.getElementById('auth-tab-register');
+      const nameContainer = document.getElementById('auth-name-container');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'register') {
+        tabRegister.className = "flex-1 py-2 bg-solasta-red text-white";
+        tabLogin.className = "flex-1 py-2 bg-white text-black";
+        nameContainer.classList.remove('hidden');
+        submitBtn.innerText = "Create Consumer Account →";
+      } else {
+        tabLogin.className = "flex-1 py-2 bg-solasta-red text-white";
+        tabRegister.className = "flex-1 py-2 bg-white text-black";
+        nameContainer.classList.add('hidden');
+        submitBtn.innerText = "Verify & Enter Storefront →";
+      }
+    }
+
+    function handleUnifiedAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-pass').value.trim();
+      const name = document.getElementById('auth-name').value.trim();
+
+      // VERIFY ADMIN ROLE
+      if (selectedLoginRole === 'admin') {
+        if (email.toLowerCase() === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
+          currentSession = { role: 'admin', name: ADMIN_CREDENTIALS.name, email: ADMIN_CREDENTIALS.email };
+          sessionStorage.setItem("SOLASTA_SESSION", JSON.stringify(currentSession));
+          updateAuthUI();
+          closeAuthModal();
+          toggleAdminPanel(true);
+          showToast("ROOT ADMIN VERIFIED // WELCOME COMMANDER");
+        } else {
+          showToast("ACCESS DENIED: INVALID ADMIN CREDENTIALS");
+        }
+        return;
+      }
+
+      // VERIFY CONSUMER ROLE
+      if (authMode === 'register') {
+        if (email.toLowerCase() === ADMIN_CREDENTIALS.email) {
+          showToast("RESERVED SYSTEM EMAIL");
+          return;
+        }
+        const exists = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if (exists) {
+          showToast("ACCOUNT ALREADY EXISTS — PLEASE SIGN IN");
+          toggleAuthMode('login');
+          return;
+        }
+        const newUser = {
+          id: `USR-${Math.floor(100 + Math.random() * 900)}`,
+          name: name || email.split('@')[0],
+          email,
+          password,
+          joined: new Date().toISOString().split('T')[0]
+        };
+        db.users.push(newUser);
+        saveDatabase();
+        currentSession = { role: 'consumer', name: newUser.name, email: newUser.email };
+        sessionStorage.setItem("SOLASTA_SESSION", JSON.stringify(currentSession));
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`ACCOUNT CREATED // WELCOME ${newUser.name.toUpperCase()}`);
+      } else {
+        // Check if user accidentally entered admin credentials in consumer tab
+        if (email.toLowerCase() === ADMIN_CREDENTIALS.email) {
+          showToast("SWITCH TO 'ADMIN CONSOLE' TAB FOR ADMIN LOGIN");
+          setLoginRole('admin');
+          return;
+        }
+        const foundUser = db.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+        if (foundUser) {
+          currentSession = { role: 'consumer', name: foundUser.name, email: foundUser.email };
+          sessionStorage.setItem("SOLASTA_SESSION", JSON.stringify(currentSession));
+          updateAuthUI();
+          closeAuthModal();
+          showToast(`WELCOME BACK, ${foundUser.name.toUpperCase()}`);
+        } else {
+          showToast("INVALID CONSUMER EMAIL OR PASSWORD");
+        }
+      }
+    }
+
+    function logoutSystem() {
+      currentSession = null;
+      sessionStorage.removeItem("SOLASTA_SESSION");
+      toggleAdminPanel(false);
+      updateAuthUI();
+      showToast("SESSION TERMINATED // LOGGED OUT");
+    }
+
+    function openAdminDashboardDirect() {
+      if (currentSession && currentSession.role === 'admin') {
+        toggleAdminPanel(true);
+      } else {
+        openAuthModal();
+        setLoginRole('admin');
+      }
+    }
+
+    function updateAuthUI() {
+      const displayTag = document.getElementById('user-display-tag');
+      const authBtn = document.getElementById('nav-auth-btn');
+      const adminShortcut = document.getElementById('nav-admin-shortcut');
+      const addProdBtn = document.getElementById('nav-add-product-btn');
+
+      if (currentSession) {
+        displayTag.innerText = `${currentSession.role.toUpperCase()}: ${currentSession.name.toUpperCase()}`;
+        displayTag.classList.remove('hidden');
+        if (currentSession.role === 'admin') {
+          adminShortcut.classList.remove('hidden');
+          if (addProdBtn) addProdBtn.classList.remove('hidden');
+          authBtn.innerText = "LOGOUT";
+          authBtn.onclick = logoutSystem;
+        } else {
+          adminShortcut.classList.add('hidden');
+          if (addProdBtn) addProdBtn.classList.add('hidden');
+          authBtn.innerText = "LOGOUT";
+          authBtn.onclick = logoutSystem;
+        }
+      } else {
+        displayTag.innerText = "GUEST";
+        adminShortcut.classList.add('hidden');
+        if (addProdBtn) addProdBtn.classList.add('hidden');
+        authBtn.innerText = "LOGIN / REGISTER";
+        authBtn.onclick = openAuthModal;
+      }
+      if (typeof handleSearchAndFilter === 'function') handleSearchAndFilter();
+    }
+
+    // ================= 2. PRODUCT CATALOG & SEARCH =================
+    function setCategoryFilter(category, btnEl) {
+      activeCategoryFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-black', 'text-white');
+        b.classList.add('bg-white', 'text-black');
+      });
+      if (btnEl) {
+        btnEl.classList.add('bg-black', 'text-white');
+        btnEl.classList.remove('bg-white', 'text-black');
+      }
+      handleSearchAndFilter();
+    }
+
+    function filterArchiveOnly() {
+      document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+      const lastChanceBtn = document.querySelectorAll('.filter-btn')[2];
+      setCategoryFilter('Last Chance', lastChanceBtn);
+      showToast("FILTERED: ARCHIVE LAST CHANCE DROPS");
+    }
+
+    function handleSearchAndFilter() {
+      const query = (document.getElementById('catalog-search')?.value || "").toLowerCase().trim();
+      let filtered = [...(db.products || [])];
+
+      // Multi-Category synergy filtering
+      if (activeCategoryFilter && activeCategoryFilter !== 'all') {
+        const f = activeCategoryFilter.toLowerCase();
+        filtered = filtered.filter(p => {
+          const tag = (p.tag || '').toLowerCase();
+          const cat = (p.category || '').toLowerCase();
+          const title = (p.title || p.name || '').toLowerCase();
+          return tag.includes(f) || cat.includes(f) || title.includes(f);
+        });
+      }
+
+      // Live search filter across title, description, and tags
+      if (query) {
+        filtered = filtered.filter(p => {
+          const t = (p.title || p.name || '').toLowerCase();
+          const d = (p.desc || p.description || '').toLowerCase();
+          const tag = (p.tag || '').toLowerCase();
+          const cat = (p.category || '').toLowerCase();
+          return t.includes(query) || d.includes(query) || tag.includes(query) || cat.includes(query);
+        });
+      }
+
+      // Sorting
+      const sortBy = document.getElementById('catalog-sort')?.value || 'featured';
+      if (sortBy === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortBy === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortBy === 'stock-desc') {
+        filtered.sort((a, b) => b.stock - a.stock);
+      } else if (sortBy === 'alpha') {
+        filtered.sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || ''));
+      }
+
+      // Update count label
+      const countEl = document.getElementById('catalog-count');
+      if (countEl) {
+        countEl.innerText = `SHOWING ${filtered.length} ARCHIVAL DROP${filtered.length === 1 ? '' : 'S'}`;
+      }
+
+      renderProducts(filtered);
+    }
+
+    function renderProducts(itemsToRender = db.products) {
+      const grid = document.getElementById('product-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (!itemsToRender || itemsToRender.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 text-center py-16 font-mono text-sm text-neutral-500 border-2 border-dashed border-black bg-neutral-50">
+          <p class="font-bold text-base mb-1 text-black">NO MATCHING DROPS FOUND</p>
+          <p class="text-xs text-neutral-500">Try adjusting your search query or reset category filter to "All Drops".</p>
+          <button onclick="setCategoryFilter('all', document.querySelector('.filter-btn'))" class="mt-4 border-2 border-black bg-black text-white hover:bg-solasta-red font-mono text-xs font-bold px-4 py-2 uppercase transition">Show All Drops</button>
+        </div>`;
+        return;
+      }
+
+      itemsToRender.forEach(prod => {
+        const outOfStock = prod.stock <= 0;
+        const isSaved = wishlist.includes(prod.id);
+        const isAdmin = currentSession && currentSession.role === 'admin';
+        const card = document.createElement('div');
+        card.className = "border-2 border-black bg-white flex flex-col justify-between hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all duration-200 group relative";
+        card.innerHTML = `
+          <div class="relative bg-neutral-100 overflow-hidden border-b-2 border-black aspect-square cursor-pointer" onclick="viewProductDetails(${prod.id})">
+            <!-- Category Tag -->
+            <span class="absolute top-3 left-3 bg-solasta-red text-white font-mono text-[10px] uppercase font-bold px-2 py-0.5 tracking-wider z-10">
+              ${prod.tag || prod.category || 'Streetwear'}
+            </span>
+            <!-- Stock Badge -->
+            <span class="absolute bottom-3 left-3 bg-black text-white font-mono text-[10px] uppercase px-2 py-0.5 z-10">
+              ${outOfStock ? 'SOLD OUT' : `${prod.stock} LEFT`}
+            </span>
+            <!-- Wishlist Heart Button -->
+            <button 
+              type="button"
+              onclick="event.stopPropagation(); toggleWishlist(${prod.id})" 
+              title="${isSaved ? 'Remove from Wishlist' : 'Save to Wishlist'}" 
+              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full border border-black bg-white/95 backdrop-blur-sm flex items-center justify-center transition-transform hover:scale-110 shadow-sm ${isSaved ? 'text-solasta-red font-bold text-base' : 'text-neutral-400 hover:text-black text-base'}"
+            >
+              ${isSaved ? '♥' : '♡'}
+            </button>
+            <img 
+              src="${prod.image}" 
+              alt="${prod.title || prod.name}" 
+              class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-500 ${outOfStock ? 'opacity-50' : ''}"
+            />
+          </div>
+          <div class="p-5 flex flex-col flex-1 justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs text-neutral-500 mb-1">
+                <span class="text-amber-500 font-bold">★★★★★</span>
+                <span class="font-mono text-[10px]">4.9 (48)</span>
+              </div>
+              <h3 onclick="viewProductDetails(${prod.id})" class="font-display uppercase text-2xl tracking-wide text-black mb-1 hover:text-solasta-red cursor-pointer line-clamp-1">${prod.title || prod.name}</h3>
+              <p class="font-sans text-xs text-neutral-600 line-clamp-2 mb-3">${prod.desc || prod.description || 'Premium heavyweight streetwear archival cut.'}</p>
+              <p class="font-mono text-base font-bold text-solasta-red mb-4">₹${Number(prod.price).toFixed(2)}</p>
+            </div>
+            <div>
+              <div class="grid grid-cols-2 gap-2">
+                <button 
+                  onclick="viewProductDetails(${prod.id})" 
+                  class="border-2 border-black bg-neutral-100 text-black hover:bg-neutral-200 font-mono text-xs font-bold uppercase py-2.5 transition"
+                >
+                  Inspect
+                </button>
+                <button 
+                  ${outOfStock ? 'disabled' : ''}
+                  onclick="addToCart(${prod.id}, 'M')" 
+                  class="border-2 border-black ${outOfStock ? 'bg-neutral-300 text-neutral-500 cursor-not-allowed' : 'bg-black text-white hover:bg-solasta-red hover:border-solasta-red'} font-mono text-xs font-bold uppercase py-2.5 transition"
+                >
+                  ${outOfStock ? 'Sold Out' : '+ Add (M)'}
+                </button>
+              </div>
+              ${isAdmin ? `
+                <div class="mt-2.5 pt-2.5 border-t border-dashed border-neutral-300 flex items-center justify-between gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openEditProductModal(${prod.id})" class="flex-1 border border-black bg-amber-300 hover:bg-black hover:text-white font-mono text-[11px] font-bold py-1.5 uppercase transition flex items-center justify-center gap-1 shadow-sm">
+                    <span>✏</span> EDIT PRODUCT
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); adminDeleteProduct(${prod.id})" class="border border-black bg-neutral-100 text-red-600 hover:bg-red-600 hover:text-white font-mono text-[11px] font-bold px-2.5 py-1.5 uppercase transition shadow-sm" title="Delete from database">
+                    🗑
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectProductSize(size, btn) {
+      selectedModalSize = size;
+      document.querySelectorAll('.size-opt').forEach(el => {
+        el.classList.remove('bg-black', 'text-white');
+        el.classList.add('bg-white', 'text-black');
+      });
+      btn.classList.add('bg-black', 'text-white');
+      btn.classList.remove('bg-white', 'text-black');
+    }
+
+    function viewProductDetails(productId) {
+      const prod = db.products.find(p => p.id === productId);
+      if (!prod) return;
+      selectedModalSize = 'M';
+      document.querySelectorAll('.size-opt').forEach((el, idx) => {
+        el.className = idx === 1
+          ? "size-opt border-2 border-black py-1.5 bg-black text-white"
+          : "size-opt border-2 border-black py-1.5 bg-white hover:bg-black hover:text-white";
+      });
+
+      document.getElementById('detail-modal-img').src = prod.image;
+      document.getElementById('detail-modal-title').innerText = prod.title;
+      document.getElementById('detail-modal-tag').innerText = prod.tag;
+      document.getElementById('detail-modal-price').innerText = `₹${Number(prod.price).toFixed(2)}`;
+      document.getElementById('detail-modal-stock').innerText = prod.stock > 0 ? `${prod.stock} IN STOCK` : 'SOLD OUT';
+      document.getElementById('detail-modal-desc').innerText = prod.desc || "Constructed with premium street materials.";
+
+      const addBtn = document.getElementById('detail-modal-add-btn');
+      addBtn.disabled = prod.stock <= 0;
+      addBtn.innerText = prod.stock > 0 ? "+ Add To Shopping Bag" : "Out of Stock";
+      addBtn.onclick = () => {
+        addToCart(prod.id, selectedModalSize);
+        closeProductDetailModal();
+      };
+
+      document.getElementById('product-detail-modal').classList.remove('hidden');
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById('product-detail-modal').classList.add('hidden');
+    }
+
+    function setFit(index, btn) {
+      const fit = fitsData[index];
+      document.getElementById('active-fit-title').innerText = fit.title;
+      document.getElementById('active-fit-desc').innerText = fit.desc;
+      document.getElementById('active-fit-image').src = fit.img;
+
+      document.querySelectorAll('.fit-selector-btn').forEach(b => {
+        b.classList.remove('border-solasta-red');
+        b.classList.add('border-black');
+      });
+      if (btn) {
+        btn.classList.remove('border-black');
+        btn.classList.add('border-solasta-red');
+      }
+      showToast(`FIT SPEC UPDATED: ${fit.title}`);
+    }
+
+    // ================= 3. SHOPPING CART & PROMO ENGINE =================
+    function calculateCartTotals() {
+      const totalItems = cart.reduce((acc, c) => acc + c.qty, 0);
+      const subtotal = cart.reduce((acc, c) => acc + (c.price * c.qty), 0);
+      const qualifiesDiscount = totalItems >= 2 || promoUnlocked;
+      const discount = qualifiesDiscount && subtotal > 0 ? subtotal * 0.15 : 0;
+      const finalTotal = Math.max(0, subtotal - discount);
+      return { totalItems, subtotal, discount, finalTotal, qualifiesDiscount };
+    }
+
+    function addToCart(productId, size = 'M') {
+      const prod = db.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) {
+        showToast("ITEM OUT OF STOCK");
+        return;
+      }
+
+      const existingIndex = cart.findIndex(item => item.id === productId && item.size === size);
+      if (existingIndex > -1) {
+        if (cart[existingIndex].qty + 1 > prod.stock) {
+          showToast(`MAX AVAILABLE STOCK REACHED (${prod.stock})`);
+          return;
+        }
+        cart[existingIndex].qty += 1;
+      } else {
+        cart.push({ id: prod.id, title: prod.title, price: prod.price, image: prod.image, size, qty: 1 });
+      }
+
+      saveCart();
+      updateCartUI();
+      showToast(`ADDED ${prod.title} [${size}] TO BAG`);
+    }
+
+    function changeCartQty(index, delta) {
+      const item = cart[index];
+      const prod = db.products.find(p => p.id === item.id);
+      if (delta > 0 && prod && item.qty + 1 > prod.stock) {
+        showToast(`ONLY ${prod.stock} UNITS IN STOCK`);
+        return;
+      }
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+        showToast("ITEM REMOVED FROM BAG");
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      saveCart();
+      updateCartUI();
+      showToast('REMOVED ITEM FROM BAG');
+    }
+
+    function updateCartUI() {
+      const counter = document.getElementById('cart-counter');
+      const drawerCounter = document.getElementById('drawer-counter');
+      const itemsContainer = document.getElementById('cart-items-container');
+      const subtotalEl = document.getElementById('cart-subtotal');
+      const discountRow = document.getElementById('cart-discount-row');
+      const discountAmtEl = document.getElementById('cart-discount-amount');
+      const totalCalcEl = document.getElementById('cart-total-calc');
+
+      const { totalItems, subtotal, discount, finalTotal } = calculateCartTotals();
+      counter.innerText = totalItems;
+      drawerCounter.innerText = `${totalItems} ITEMS`;
+
+      itemsContainer.innerHTML = '';
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="text-center py-12 font-mono text-xs text-neutral-400 uppercase">
+            Your shopping bag is empty.
+          </div>
+        `;
+      } else {
+        cart.forEach((item, index) => {
+          const cartItem = document.createElement('div');
+          cartItem.className = 'flex items-center justify-between border-2 border-black p-3 bg-solasta-surface';
+          cartItem.innerHTML = `
+            <div class="flex items-center space-x-3">
+              <img src="${item.image}" class="w-12 h-12 object-cover border border-black" alt="${item.title}">
+              <div>
+                <h4 class="font-display uppercase text-sm leading-tight">${item.title} <span class="text-neutral-500">[${item.size || 'M'}]</span></h4>
+                <div class="font-mono text-xs text-solasta-red font-bold mt-0.5">₹${Number(item.price).toFixed(2)}</div>
+                <div class="flex items-center space-x-2 mt-1">
+                  <button onclick="changeCartQty(${index}, -1)" class="w-5 h-5 border border-black flex items-center justify-center font-bold hover:bg-neutral-200">-</button>
+                  <span class="font-mono text-xs font-bold">${item.qty}</span>
+                  <button onclick="changeCartQty(${index}, 1)" class="w-5 h-5 border border-black flex items-center justify-center font-bold hover:bg-neutral-200">+</button>
+                </div>
+              </div>
+            </div>
+            <button onclick="removeFromCart(${index})" class="font-mono text-xs text-neutral-400 hover:text-red-600 font-bold px-2 py-1">
+              ✕
+            </button>
+          `;
+          itemsContainer.appendChild(cartItem);
+        });
+      }
+
+      subtotalEl.innerText = `₹${subtotal.toFixed(2)}`;
+      if (discount > 0) {
+        discountRow.classList.remove('hidden');
+        discountAmtEl.innerText = `-₹${discount.toFixed(2)}`;
+      } else {
+        discountRow.classList.add('hidden');
+      }
+      totalCalcEl.innerText = `₹${finalTotal.toFixed(2)}`;
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-drawer-overlay');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function applyDiscountPromo() {
+      promoUnlocked = true;
+      updateCartUI();
+      const btn = document.getElementById('promo-unlock-btn');
+      btn.innerText = "✓ URBAN15 (15% OFF) ACTIVE";
+      showToast('PROMO CODE "URBAN15" (15% OFF) APPLIED TO BAG!');
+    }
+
+    // ================= 4. CHECKOUT & ORDER CONFIRMATION =================
+    function openCheckoutModal() {
+      if (cart.length === 0) {
+        showToast("YOUR BAG IS EMPTY");
+        return;
+      }
+      toggleCartDrawer(false);
+
+      if (currentSession) {
+        document.getElementById('checkout-name').value = currentSession.name;
+        document.getElementById('checkout-email').value = currentSession.email;
+      }
+
+      const summaryList = document.getElementById('checkout-summary-items');
+      summaryList.innerHTML = '';
+      cart.forEach(item => {
+        const row = document.createElement('div');
+        row.className = "flex justify-between border-b border-neutral-300 pb-1";
+        row.innerHTML = `<span>${item.qty}x ${item.title} [${item.size || 'M'}]</span><span class="font-bold">₹${(item.price * item.qty).toFixed(2)}</span>`;
+        summaryList.appendChild(row);
+      });
+
+      const { discount, finalTotal } = calculateCartTotals();
+      const discNote = document.getElementById('checkout-discount-note');
+      if (discount > 0) discNote.classList.remove('hidden');
+      else discNote.classList.add('hidden');
+
+      document.getElementById('checkout-final-sum').innerText = `₹${finalTotal.toFixed(2)}`;
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function processFinalOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('checkout-name').value.trim();
+      const email = document.getElementById('checkout-email').value.trim();
+      const address = document.getElementById('checkout-address').value.trim();
+      const payment = document.getElementById('checkout-payment').value;
+
+      const { finalTotal } = calculateCartTotals();
+      const orderId = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      // Decrement Inventory Stock in Database
+      cart.forEach(cartItem => {
+        const prod = db.products.find(p => p.id === cartItem.id);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - cartItem.qty);
+        }
+      });
+
+      const newOrder = {
+        id: orderId,
+        customer: `${name} (${email})`,
+        address,
+        items: cart.map(i => `${i.qty}x ${i.title} (${i.size || 'M'})`).join(", "),
+        total: Number(finalTotal.toFixed(2)),
+        payment,
+        status: "Pending",
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      db.orders.unshift(newOrder);
+      saveDatabase();
+      handleSearchAndFilter();
+
+      // Show Invoice
+      document.getElementById('invoice-id').innerText = orderId;
+      document.getElementById('invoice-customer').innerText = `${name} [${email}]`;
+      document.getElementById('invoice-address').innerText = address;
+      document.getElementById('invoice-date').innerText = new Date().toLocaleString();
+      document.getElementById('invoice-total').innerText = `₹${finalTotal.toFixed(2)} (${payment})`;
+
+      const invoiceItems = document.getElementById('invoice-items');
+      invoiceItems.innerHTML = cart.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.title} [${i.size || 'M'}]</span><span>₹${(i.price * i.qty).toFixed(2)}</span></div>`).join("");
+
+      closeCheckoutModal();
+      document.getElementById('order-invoice-modal').classList.remove('hidden');
+
+      cart = [];
+      saveCart();
+      updateCartUI();
+      showToast(`ORDER ${orderId} RECORDED IN DATABASE!`);
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('order-invoice-modal').classList.add('hidden');
+    }
+
+    // ================= 5. CONTACT, TRACKING & LEGAL MODALS =================
+    function openContactModal() {
+      if (currentSession) {
+        document.getElementById('contact-name').value = currentSession.name;
+        document.getElementById('contact-email').value = currentSession.email;
+      }
+      document.getElementById('contact-modal').classList.remove('hidden');
+    }
+
+    function closeContactModal() {
+      document.getElementById('contact-modal').classList.add('hidden');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const newMsg = {
+        id: `MSG-${Math.floor(100 + Math.random() * 900)}`,
+        name: document.getElementById('contact-name').value.trim(),
+        email: document.getElementById('contact-email').value.trim(),
+        subject: document.getElementById('contact-subject').value,
+        message: document.getElementById('contact-message').value.trim(),
+        date: new Date().toISOString().split('T')[0],
+        status: "Unread"
+      };
+      db.messages.unshift(newMsg);
+      saveDatabase();
+      e.target.reset();
+      closeContactModal();
+      showToast(`INQUIRY ${newMsg.id} TRANSMITTED TO SUPPORT!`);
+    }
+
+    function openOrderLookupModal() {
+      document.getElementById('lookup-result').classList.add('hidden');
+      document.getElementById('order-lookup-modal').classList.remove('hidden');
+    }
+
+    function closeOrderLookupModal() {
+      document.getElementById('order-lookup-modal').classList.add('hidden');
+    }
+
+    function handleOrderLookup(e) {
+      e.preventDefault();
+      const q = document.getElementById('lookup-query').value.trim().toLowerCase();
+      const matches = db.orders.filter(o => o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+      const resBox = document.getElementById('lookup-result');
+      resBox.classList.remove('hidden');
+
+      if (matches.length === 0) {
+        resBox.innerHTML = `<div class="text-red-600 font-bold">NO SHIPMENT FOUND FOR "${q.toUpperCase()}".</div>`;
+      } else {
+        resBox.innerHTML = matches.map(m => `
+          <div class="border-b border-neutral-300 last:border-0 py-2">
+            <div class="font-bold text-black">${m.id} — <span class="text-solasta-red">${m.status.toUpperCase()}</span></div>
+            <div class="text-neutral-600 mt-0.5">${m.items}</div>
+            <div class="text-[10px] text-neutral-500">Dest: ${m.address} | Total: ₹${Number(m.total).toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    const LEGAL_DOCS = {
+      "Privacy Policy": "SOLASTA respects your digital footprint. Customer emails, shipping addresses, and order manifests are stored strictly for order fulfillment and drop notifications. We never sell user data to third-party brokers.",
+      "Terms & Conditions": "All SOLASTA seasonal drops are produced in limited batches. Prices are listed in INR (₹). Promotional codes such as URBAN15 apply a 15% discount on qualifying orders.",
+      "Refund Policy": "Unworn garments with original barcode tags attached may be exchanged for instant store credit or refunded within 14 days of delivery.",
+      "Shipping Policy": "Orders dispatch within 24–48 hours via Global Express Courier with end-to-end tracking IDs.",
+      "Accessibility": "SOLASTA is committed to high-contrast typography and keyboard-navigable interfaces for all visitors."
+    };
+
+    function openLegalModal(title) {
+      document.getElementById('legal-modal-title').innerText = title;
+      document.getElementById('legal-modal-body').innerText = LEGAL_DOCS[title] || "";
+      document.getElementById('legal-modal').classList.remove('hidden');
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legal-modal').classList.add('hidden');
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value.trim();
+      if (!db.subscribers.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+        db.subscribers.unshift({ email, date: new Date().toISOString().split('T')[0] });
+        saveDatabase();
+      }
+      showToast(`JOINED DROP LIST: ${email}`);
+      e.target.reset();
+    }
+
+    // ================= 6. EXECUTIVE ADMIN CONSOLE & EXCEL DATABASE =================
+    function toggleAdminPanel(open) {
+      const modal = document.getElementById('admin-modal');
+      if (open) {
+        if (!currentSession || currentSession.role !== 'admin') {
+          openAuthModal();
+          setLoginRole('admin');
+          return;
+        }
+        modal.classList.remove('hidden');
+        updateAdminKPIs();
+        renderAdminInventory();
+        renderAdminOrders();
+        renderAdminUsers();
+        renderAdminMessages();
+        renderAdminSubscribers();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function updateAdminKPIs() {
+      const totalRev = db.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      document.getElementById('kpi-revenue').innerText = `₹${totalRev.toFixed(2)}`;
+      document.getElementById('kpi-orders').innerText = db.orders.length;
+      document.getElementById('kpi-users').innerText = db.users.length;
+      document.getElementById('kpi-products').innerText = db.products.length;
+      document.getElementById('kpi-engagement').innerText = `${db.messages.length + db.subscribers.length}`;
+
+      document.getElementById('admin-badge-count').innerText = db.products.length;
+      document.getElementById('admin-orders-count').innerText = db.orders.length;
+      document.getElementById('admin-users-count').innerText = db.users.length;
+      document.getElementById('admin-msgs-count').innerText = db.messages.length;
+      document.getElementById('admin-subs-count').innerText = db.subscribers.length;
+    }
+
+    function switchAdminTab(tabName) {
+      ['inventory', 'orders', 'users', 'messages', 'subscribers', 'storefront'].forEach(tab => {
+        document.getElementById(`admin-view-${tab}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        btn.classList.remove('bg-white', 'text-black', 'border-black');
+        btn.classList.add('bg-neutral-200', 'text-neutral-600', 'border-transparent');
+      });
+
+      document.getElementById(`admin-view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('bg-white', 'text-black', 'border-black');
+      activeBtn.classList.remove('bg-neutral-200', 'text-neutral-600', 'border-transparent');
+    }
+
+    function renderAdminInventory() {
+      const container = document.getElementById('admin-inventory-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!db.products || db.products.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-neutral-500 font-mono text-xs">NO PRODUCTS IN CATALOG</div>`;
+        return;
+      }
+
+      db.products.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between p-3 bg-white font-mono text-xs gap-2 hover:bg-neutral-50 transition border-b border-black last:border-b-0';
+        row.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <img src="${p.image}" alt="${p.title}" class="w-12 h-12 object-cover border border-black" />
+            <div>
+              <div class="font-bold uppercase text-black text-sm">${p.title || p.name} <span class="text-neutral-400 text-[10px] font-normal">#${p.id}</span></div>
+              <div class="text-neutral-500 text-xs">₹${Number(p.price).toFixed(2)} • Stock: <strong class="text-black">${p.stock}</strong> • <span class="text-solasta-red font-bold">${p.tag || p.category}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <button onclick="openEditProductModal(${p.id})" class="px-2.5 py-1.5 border border-black bg-amber-300 hover:bg-black hover:text-white transition font-bold flex items-center gap-1 shadow-sm">
+              <span>✏</span> Edit Details
+            </button>
+            <button onclick="adminEditStock(${p.id})" class="px-2 py-1.5 border border-black bg-neutral-100 hover:bg-black hover:text-white transition" title="Quick edit stock">Stock</button>
+            <button onclick="adminEditPrice(${p.id})" class="px-2 py-1.5 border border-black bg-neutral-100 hover:bg-black hover:text-white transition" title="Quick edit price">Price</button>
+            <button onclick="adminDeleteProduct(${p.id})" class="px-2.5 py-1.5 bg-red-600 text-white hover:bg-black transition font-bold" title="Delete from database">🗑</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function adminAddProduct(e) {
+      e.preventDefault();
+      const title = document.getElementById('admin-item-name').value.trim();
+      const price = parseFloat(document.getElementById('admin-item-price').value);
+      const stock = parseInt(document.getElementById('admin-item-stock').value, 10) || 20;
+      const tag = document.getElementById('admin-item-tag').value;
+      const image = document.getElementById('admin-item-image').value.trim();
+      const desc = document.getElementById('admin-item-desc').value.trim() || "New season archival release item.";
+
+      if (!title) {
+        showToast('PLEASE ENTER A TITLE');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('PLEASE ENTER A VALID PRICE');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+          },
+          body: JSON.stringify({
+            title,
+            name: title,
+            price,
+            stock,
+            tag,
+            category: tag,
+            image,
+            desc,
+            description: desc
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Add failed');
+
+        const created = {
+          id: data.id,
+          title: data.title || title,
+          name: data.name || title,
+          price: Number(data.price),
+          tag: data.tag || tag,
+          category: data.category || tag,
+          stock: data.stock !== undefined ? Number(data.stock) : stock,
+          image: data.image || image,
+          desc: data.desc || desc,
+          description: data.description || desc
+        };
+
+        db.products.unshift(created);
+        saveDatabase();
+        handleSearchAndFilter();
+        renderAdminInventory();
+        e.target.reset();
+        showToast(`✓ ADDED TO DATABASE & LIVE CATALOG: ${created.title}`);
+      } catch (err) {
+        alert(err.message || 'Failed to add product to database');
+      }
+    }
+
+    async function adminDeleteProduct(id) {
+      if (!confirm(`Permanently delete product #${id} from the database?`)) return;
+      try {
+        const res = await fetch(`/api/products/${id}`, {
+          method: 'DELETE',
+          headers: authToken ? { Authorization: 'Bearer ' + authToken } : {}
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+
+        db.products = db.products.filter(p => p.id !== id && String(p.id) !== String(id));
+        saveDatabase();
+        handleSearchAndFilter();
+        if (typeof renderAdminInventory === 'function') renderAdminInventory();
+        if (typeof updateAdminKPIs === 'function') updateAdminKPIs();
+        showToast('✓ PRODUCT REMOVED FROM DATABASE');
+      } catch (err) {
+        alert(err.message || 'Error deleting product');
+      }
+    }
+
+    async function adminEditPrice(id) {
+      const prod = db.products.find(p => p.id === id || String(p.id) === String(id));
+      if (!prod) return;
+      const newPrice = prompt(`Enter new price (₹) for ${prod.title}:`, prod.price);
+      if (newPrice !== null && !isNaN(newPrice) && parseFloat(newPrice) >= 0) {
+        const priceNum = parseFloat(newPrice);
+        try {
+          const res = await fetch(`/api/products/${id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+            },
+            body: JSON.stringify({ price: priceNum })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Price update failed');
+
+          prod.price = priceNum;
+          saveDatabase();
+          handleSearchAndFilter();
+          renderAdminInventory();
+          showToast(`✓ UPDATED PRICE IN DATABASE: ₹${prod.price.toFixed(2)}`);
+        } catch (err) {
+          alert(err.message || 'Failed to update price');
+        }
+      }
+    }
+
+    async function adminEditStock(id) {
+      const prod = db.products.find(p => p.id === id || String(p.id) === String(id));
+      if (!prod) return;
+      const newStock = prompt(`Enter available stock count for ${prod.title}:`, prod.stock);
+      if (newStock !== null && !isNaN(newStock) && parseInt(newStock, 10) >= 0) {
+        const stockNum = parseInt(newStock, 10);
+        try {
+          const res = await fetch(`/api/products/${id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+            },
+            body: JSON.stringify({ stock: stockNum })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Stock update failed');
+
+          prod.stock = stockNum;
+          saveDatabase();
+          handleSearchAndFilter();
+          renderAdminInventory();
+          showToast(`✓ UPDATED STOCK IN DATABASE: ${prod.stock} UNITS`);
+        } catch (err) {
+          alert(err.message || 'Failed to update stock');
+        }
+      }
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById('admin-orders-list');
+      container.innerHTML = '';
+
+      if (db.orders.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center font-mono text-xs text-neutral-400">NO ORDERS REGISTERED.</div>`;
+        return;
+      }
+
+      db.orders.forEach((o, index) => {
+        const row = document.createElement('div');
+        row.className = 'p-4 bg-white font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold uppercase text-black">${o.id} — <span class="text-neutral-600 font-normal">${o.customer}</span></div>
+            <div class="text-neutral-800 mt-1">${o.items}</div>
+            <div class="text-neutral-500 text-[10px] mt-0.5">${o.address} • ${o.payment || 'Card'} • ${o.date || ''}</div>
+            <div class="font-bold text-solasta-red mt-1">Total: ₹${Number(o.total).toFixed(2)}</div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <span class="px-2 py-1 text-[10px] font-bold uppercase ${o.status === 'Fulfilled' ? 'bg-green-100 text-green-800 border border-green-400' : 'bg-amber-100 text-amber-800 border border-amber-400'}">
+              ${o.status}
+            </span>
+            <button onclick="toggleOrderStatus(${index})" class="border border-black px-2 py-1 bg-neutral-100 hover:bg-black hover:text-white transition">
+              Toggle Status
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleOrderStatus(index) {
+      db.orders[index].status = db.orders[index].status === 'Pending' ? 'Fulfilled' : 'Pending';
+      saveDatabase();
+      renderAdminOrders();
+      showToast(`STATUS UPDATED FOR ${db.orders[index].id}`);
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('admin-users-list');
+      container.innerHTML = db.users.map(u => `
+        <div class="p-3 bg-white font-mono text-xs flex justify-between items-center">
+          <div>
+            <span class="font-bold text-black">${u.name}</span> <span class="text-neutral-500">(${u.email})</span>
+            <span class="block text-[10px] text-neutral-400">ID: ${u.id} • Joined: ${u.joined}</span>
+          </div>
+          <span class="px-2 py-0.5 bg-neutral-100 border border-black text-[10px] font-bold">VERIFIED CONSUMER</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminMessages() {
+      const container = document.getElementById('admin-messages-list');
+      if (db.messages.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center font-mono text-xs text-neutral-400">NO INQUIRIES YET.</div>`;
+        return;
+      }
+      container.innerHTML = db.messages.map((m, idx) => `
+        <div class="p-4 bg-white font-mono text-xs flex flex-col sm:flex-row justify-between gap-3">
+          <div>
+            <div class="font-bold text-black">${m.id} // ${m.subject} <span class="text-neutral-500 font-normal">from ${m.name} (${m.email})</span></div>
+            <p class="text-neutral-700 mt-1 font-sans text-sm">${m.message}</p>
+            <span class="text-[10px] text-neutral-400">${m.date}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="mailto:${m.email}?subject=Re:%20${encodeURIComponent(m.subject)}" class="border border-black px-2.5 py-1 bg-black text-white hover:bg-solasta-red">Reply Email</a>
+            <button onclick="markMessageResolved(${idx})" class="border border-black px-2.5 py-1 bg-neutral-100 hover:bg-black hover:text-white">${m.status}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function markMessageResolved(idx) {
+      db.messages[idx].status = db.messages[idx].status === 'Unread' ? 'Resolved' : 'Unread';
+      saveDatabase();
+      renderAdminMessages();
+    }
+
+    function renderAdminSubscribers() {
+      const container = document.getElementById('admin-subscribers-list');
+      container.innerHTML = db.subscribers.map(s => `
+        <div class="p-3 bg-white font-mono text-xs flex justify-between items-center">
+          <span class="font-bold">${s.email}</span>
+          <span class="text-neutral-400 text-[10px]">${s.date}</span>
+        </div>
+      `).join('');
+    }
+
+    // --- REAL EXCEL (.XLSX) MULTI-SHEET DATABASE EXPORT ---
+    function exportMasterExcelDatabase() {
+      if (typeof XLSX === 'undefined') {
+        showToast("EXCEL LIBRARY LOADING — PLEASE RETRY");
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Products
+      const wsProducts = XLSX.utils.json_to_sheet(db.products);
+      XLSX.utils.book_append_sheet(wb, wsProducts, "Products");
+
+      // Sheet 2: Orders
+      const wsOrders = XLSX.utils.json_to_sheet(db.orders);
+      XLSX.utils.book_append_sheet(wb, wsOrders, "Orders");
+
+      // Sheet 3: Consumers (omitting raw passwords in export)
+      const safeUsers = db.users.map(({ id, name, email, joined }) => ({ User_ID: id, Name: name, Email: email, Joined_Date: joined }));
+      const wsUsers = XLSX.utils.json_to_sheet(safeUsers);
+      XLSX.utils.book_append_sheet(wb, wsUsers, "Registered_Users");
+
+      // Sheet 4: Subscribers
+      const wsSubs = XLSX.utils.json_to_sheet(db.subscribers);
+      XLSX.utils.book_append_sheet(wb, wsSubs, "Subscribers");
+
+      // Sheet 5: Contact Messages
+      const wsMsgs = XLSX.utils.json_to_sheet(db.messages);
+      XLSX.utils.book_append_sheet(wb, wsMsgs, "Contact_Messages");
+
+      XLSX.writeFile(wb, `SOLASTA_MASTER_DATABASE_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast("EXPORTED 5-SHEET EXCEL WORKBOOK (.XLSX)");
+    }
+
+    // --- IMPORT PRODUCTS FROM EXCEL (.XLSX) ---
+    function importProductsFromExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet);
+
+        let importedCount = 0;
+        rows.forEach(r => {
+          if (r.Title || r.title) {
+            db.products.push({
+              id: Date.now() + importedCount,
+              title: r.Title || r.title,
+              price: parseFloat(r.Price || r.price || 19.99),
+              tag: r.Tag || r.tag || "Best Seller",
+              stock: parseInt(r.Stock || r.stock || 20, 10),
+              image: r.Image || r.image || "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80",
+              desc: r.Description || r.desc || "Imported from Excel Database."
+            });
+            importedCount++;
+          }
+        });
+
+        saveDatabase();
+        handleSearchAndFilter();
+        renderAdminInventory();
+        showToast(`IMPORTED ${importedCount} PRODUCTS FROM EXCEL!`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function resetDemoDatabase() {
+      if (confirm("Reset all products, orders, users, and messages back to initial startup defaults?")) {
+        db = JSON.parse(JSON.stringify(DEFAULT_DB));
+        saveDatabase();
+        handleSearchAndFilter();
+        renderAdminInventory();
+        renderAdminOrders();
+        renderAdminUsers();
+        renderAdminMessages();
+        renderAdminSubscribers();
+        showToast("DATABASE RESET TO DEFAULTS");
+      }
+    }
+
+    function saveStorefrontSettings() {
+      const ticker = document.getElementById('input-ticker').value;
+      const headline = document.getElementById('input-headline').value;
+      document.getElementById('store-ticker-text').innerText = ticker;
+      document.getElementById('hero-headline').innerText = headline;
+      try { localStorage.setItem('SOLASTA_SETTINGS_V1', JSON.stringify({ ticker, headline })); } catch (e) { }
+      showToast('STOREFRONT LIVE COPY UPDATED!');
+    }
+    function loadStorefrontSettings() {
+      try {
+        const v = JSON.parse(localStorage.getItem('SOLASTA_SETTINGS_V1') || 'null');
+        if (!v) return;
+        document.getElementById('store-ticker-text').innerText = v.ticker;
+        document.getElementById('hero-headline').innerText = v.headline;
+        document.getElementById('input-ticker').value = v.ticker;
+        document.getElementById('input-headline').value = v.headline;
+      } catch (e) { }
+    }
+
+    // --- BOOT INITIALIZER ---
+
+
+    // ================= EXTRA CONSUMER FEATURES =================
+    // 1. Wishlist / Saved Fits State & Logic
+    let wishlist = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('SOLASTA_WISHLIST') || '[]');
+      } catch {
+        return [];
+      }
+    })();
+
+    function saveWishlist() {
+      try {
+        localStorage.setItem('SOLASTA_WISHLIST', JSON.stringify(wishlist));
+      } catch { }
+      updateWishlistUI();
+    }
+
+    function toggleWishlist(id) {
+      const idx = wishlist.indexOf(id);
+      const prod = (db.products || []).find(p => p.id === id);
+      const title = prod ? (prod.title || prod.name) : 'Item';
+      if (idx > -1) {
+        wishlist.splice(idx, 1);
+        showToast(`REMOVED "${title.toUpperCase()}" FROM SAVED FITS`);
+      } else {
+        wishlist.push(id);
+        showToast(`♥ SAVED "${title.toUpperCase()}" TO YOUR WISHLIST!`);
+      }
+      saveWishlist();
+      handleSearchAndFilter();
+    }
+
+    function updateWishlistUI() {
+      const countEl = document.getElementById('wishlist-counter');
+      if (countEl) countEl.innerText = wishlist.length;
+
+      const container = document.getElementById('wishlist-items-container');
+      if (!container) return;
+
+      const savedProducts = (db.products || []).filter(p => wishlist.includes(p.id));
+      if (!savedProducts.length) {
+        container.innerHTML = `<div class="text-center py-12 font-mono text-xs text-neutral-500 border-2 border-dashed border-black p-4">
+          <p class="font-bold text-sm text-black mb-1">NO SAVED FITS YET</p>
+          <p>Tap the ♡ heart icon on any product in the catalog to save it for later.</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = savedProducts.map(p => `
+        <div class="flex items-center justify-between border-2 border-black p-3 bg-solasta-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+          <div class="flex items-center space-x-3">
+            <img src="${p.image}" class="w-14 h-14 object-cover border border-black" alt="${p.title}">
+            <div>
+              <h4 class="font-display uppercase text-sm leading-tight">${p.title || p.name}</h4>
+              <span class="font-mono text-xs font-bold text-solasta-red block mt-0.5">₹${Number(p.price).toFixed(2)}</span>
+              <span class="font-mono text-[10px] text-neutral-500 uppercase">${p.stock > 0 ? `${p.stock} units in stock` : 'Sold out'}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <button onclick="addToCart(${p.id}, 'M'); showToast('ADDED TO BAG!');" ${p.stock <= 0 ? 'disabled' : ''} class="border border-black bg-black text-white hover:bg-solasta-red text-xs font-mono font-bold uppercase px-2.5 py-1">
+              + Bag
+            </button>
+            <button onclick="toggleWishlist(${p.id})" class="text-[10px] font-mono text-neutral-400 hover:text-red-600 uppercase font-bold">
+              Remove ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleWishlistDrawer(open) {
+      const drawer = document.getElementById('wishlist-drawer');
+      const overlay = document.getElementById('wishlist-overlay');
+      if (open) {
+        updateWishlistUI();
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function moveAllWishlistToBag() {
+      if (!wishlist.length) {
+        showToast('WISHLIST IS EMPTY');
+        return;
+      }
+      let count = 0;
+      wishlist.forEach(id => {
+        const prod = (db.products || []).find(p => p.id === id);
+        if (prod && prod.stock > 0) {
+          addToCart(id, 'M');
+          count++;
+        }
+      });
+      toggleWishlistDrawer(false);
+      toggleCartDrawer(true);
+      showToast(`MOVED ${count} SAVED FITS TO YOUR BAG!`);
+    }
+
+    function clearWishlist() {
+      wishlist = [];
+      saveWishlist();
+      handleSearchAndFilter();
+      showToast('WISHLIST CLEARED');
+    }
+
+    // 2. Size & Fit Guide Modal
+    function openSizeGuideModal() {
+      document.getElementById('size-guide-modal')?.classList.remove('hidden');
+    }
+    function closeSizeGuideModal() {
+      document.getElementById('size-guide-modal')?.classList.add('hidden');
+    }
+
+    // 3. Live Drop Countdown Timer
+    function initDropCountdown() {
+      let remaining = 4 * 3600 + 32 * 60 + 15;
+      const el = document.getElementById('drop-countdown');
+      if (!el) return;
+      setInterval(() => {
+        if (remaining > 0) remaining--;
+        const h = String(Math.floor(remaining / 3600)).padStart(2, '0');
+        const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+        const s = String(remaining % 60).padStart(2, '0');
+        el.innerText = `${h}H : ${m}M : ${s}S`;
+      }, 1000);
+    }
+
+    // 4. Cart Promo Code Engine
+    function applyManualPromoCode() {
+      const code = (document.getElementById('cart-promo-code-input')?.value || '').trim().toUpperCase();
+      const feedback = document.getElementById('cart-promo-feedback');
+      if (code === 'URBAN15') {
+        promoUnlocked = true;
+        if (feedback) {
+          feedback.innerText = '✓ Promo URBAN15 active: 15% discount unlocked!';
+          feedback.classList.remove('hidden');
+        }
+        updateCartUI();
+        showToast('PROMO "URBAN15" (15% OFF) APPLIED TO BAG!');
+      } else if (code === 'VIP20') {
+        promoUnlocked = true;
+        if (feedback) {
+          feedback.innerText = '✓ VIP Code active: 15% discount unlocked!';
+          feedback.classList.remove('hidden');
+        }
+        updateCartUI();
+        showToast('VIP CODE (15% OFF) APPLIED TO BAG!');
+      } else if (code === 'SOLASTA10') {
+        promoUnlocked = true;
+        if (feedback) {
+          feedback.innerText = '✓ SOLASTA10 active: 15% discount unlocked!';
+          feedback.classList.remove('hidden');
+        }
+        updateCartUI();
+        showToast('CODE "SOLASTA10" APPLIED TO BAG!');
+      } else {
+        showToast('INVALID PROMO CODE. TRY: URBAN15');
+      }
+    }
+
+    // ================= FEATURE 1: PRODUCT ADDER LOGIC =================
+    function toggleAddProductDrawer(open) {
+      const drawer = document.getElementById('add-product-drawer');
+      const overlay = document.getElementById('add-product-overlay');
+      if (open) {
+        if (!currentSession || currentSession.role !== 'admin') {
+          showToast('ADMIN PRIVILEGES REQUIRED — PLEASE SIGN IN AS ROOT ADMIN');
+          openAuthModal();
+          setLoginRole('admin');
+          return;
+        }
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        updateLivePreview();
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    const PRESET_IMAGES = {
+      hoodie: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80',
+      tee: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80',
+      shorts: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80',
+      bandana: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80',
+      cargo: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80'
+    };
+
+    function setPresetImage(type) {
+      const url = PRESET_IMAGES[type];
+      if (url) {
+        document.getElementById('add-prod-image').value = url;
+        updateLivePreview();
+      }
+    }
+
+    function updateLivePreview() {
+      const title = (document.getElementById('add-prod-title')?.value || '').trim() || 'PRODUCT TITLE HERE';
+      const price = parseFloat(document.getElementById('add-prod-price')?.value) || 0;
+      const tag = (document.getElementById('add-prod-tag')?.value || 'New Arrival').trim();
+      const stock = parseInt(document.getElementById('add-prod-stock')?.value, 10);
+      const image = (document.getElementById('add-prod-image')?.value || '').trim() || PRESET_IMAGES.hoodie;
+      const desc = (document.getElementById('add-prod-desc')?.value || '').trim() || 'Fabric weight, fit silhouette, aesthetic notes...';
+
+      const previewTag = document.getElementById('preview-card-tag');
+      const previewStock = document.getElementById('preview-card-stock');
+      const previewImg = document.getElementById('preview-card-image');
+      const previewTitle = document.getElementById('preview-card-title');
+      const previewPrice = document.getElementById('preview-card-price');
+      const previewDesc = document.getElementById('preview-card-desc');
+
+      if (previewTag) previewTag.innerText = tag;
+      if (previewStock) previewStock.innerText = (isNaN(stock) || stock <= 0) ? 'SOLD OUT' : `${stock} LEFT`;
+      if (previewImg) previewImg.src = image;
+      if (previewTitle) previewTitle.innerText = title;
+      if (previewPrice) previewPrice.innerText = `₹${price.toFixed(2)}`;
+      if (previewDesc) previewDesc.innerText = desc;
+    }
+
+    async function submitNewProduct(e) {
+      e.preventDefault();
+      const title = (document.getElementById('add-prod-title').value || '').trim();
+      const price = parseFloat(document.getElementById('add-prod-price').value);
+      const tag = document.getElementById('add-prod-tag').value.trim();
+      const stock = parseInt(document.getElementById('add-prod-stock').value, 10);
+      const image = (document.getElementById('add-prod-image').value || '').trim();
+      const desc = (document.getElementById('add-prod-desc').value || '').trim();
+
+      if (!title) {
+        showToast('PLEASE ENTER A PRODUCT TITLE');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('PLEASE ENTER A VALID PRICE');
+        return;
+      }
+
+      const btn = document.getElementById('btn-publish-product');
+      const originalBtnText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = 'PUBLISHING TO ARCHIVE...';
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+          },
+          body: JSON.stringify({
+            title,
+            name: title,
+            price,
+            tag,
+            category: tag,
+            stock: isNaN(stock) ? 15 : stock,
+            image,
+            desc,
+            description: desc
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'FAILED TO PUBLISH PRODUCT');
+        }
+
+        const createdProduct = {
+          id: data.id,
+          title: data.title || data.name || title,
+          name: data.name || data.title || title,
+          price: Number(data.price),
+          tag: data.tag || data.category || tag,
+          category: data.category || data.tag || tag,
+          stock: data.stock !== undefined ? Number(data.stock) : (isNaN(stock) ? 15 : stock),
+          image: data.image || image || PRESET_IMAGES.hoodie,
+          desc: data.desc || data.description || desc,
+          description: data.description || data.desc || desc
+        };
+
+        // Immediately update local state & storefront grid without page reload
+        if (!db.products) db.products = [];
+        const existingIndex = db.products.findIndex(p => p.id === createdProduct.id);
+        if (existingIndex > -1) {
+          db.products[existingIndex] = createdProduct;
+        } else {
+          db.products.unshift(createdProduct);
+        }
+
+        handleSearchAndFilter();
+        if (typeof updateAdminKPIs === 'function') updateAdminKPIs();
+        if (typeof renderAdminInventory === 'function') renderAdminInventory();
+
+        // Reset form and live preview
+        document.getElementById('add-product-form').reset();
+        updateLivePreview();
+        toggleAddProductDrawer(false);
+
+        showToast(`✓ PUBLISHED "${createdProduct.title.toUpperCase()}" TO STOREFRONT!`);
+
+        // Scroll to product grid
+        const shopEl = document.getElementById('shop');
+        if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showToast(`ERROR: ${String(err.message || err).toUpperCase()}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnText;
+      }
+    }
+
+    // ================= ADMIN PRODUCT EDIT & UPDATE LOGIC =================
+    function toggleEditProductDrawer(open) {
+      const drawer = document.getElementById('edit-product-drawer');
+      const overlay = document.getElementById('edit-product-overlay');
+      if (!drawer || !overlay) return;
+      if (open) {
+        if (!currentSession || currentSession.role !== 'admin') {
+          showToast('ADMIN PRIVILEGES REQUIRED — PLEASE SIGN IN AS ROOT ADMIN');
+          openAuthModal();
+          setLoginRole('admin');
+          return;
+        }
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function openEditProductModal(productId) {
+      if (!currentSession || currentSession.role !== 'admin') {
+        showToast('ADMIN ACCESS REQUIRED');
+        openAuthModal();
+        setLoginRole('admin');
+        return;
+      }
+      const prod = db.products.find(p => p.id === productId || String(p.id) === String(productId));
+      if (!prod) {
+        showToast('PRODUCT NOT FOUND');
+        return;
+      }
+
+      document.getElementById('edit-prod-id').value = prod.id;
+      document.getElementById('edit-prod-title').value = prod.title || prod.name || '';
+      document.getElementById('edit-prod-price').value = prod.price;
+      document.getElementById('edit-prod-stock').value = prod.stock !== undefined ? prod.stock : 15;
+      document.getElementById('edit-prod-image').value = prod.image || '';
+      document.getElementById('edit-prod-desc').value = prod.desc || prod.description || '';
+
+      const tagSelect = document.getElementById('edit-prod-tag');
+      const currentTag = prod.tag || prod.category || 'New Arrival';
+      let tagFound = false;
+      for (let i = 0; i < tagSelect.options.length; i++) {
+        if (tagSelect.options[i].value.toLowerCase() === currentTag.toLowerCase()) {
+          tagSelect.selectedIndex = i;
+          tagFound = true;
+          break;
+        }
+      }
+      if (!tagFound) {
+        const opt = new Option(currentTag, currentTag);
+        tagSelect.add(opt);
+        tagSelect.value = currentTag;
+      }
+
+      updateEditLivePreview();
+      toggleEditProductDrawer(true);
+    }
+
+    function setEditPresetImage(type) {
+      const url = PRESET_IMAGES[type];
+      if (url) {
+        document.getElementById('edit-prod-image').value = url;
+        updateEditLivePreview();
+      }
+    }
+
+    function updateEditLivePreview() {
+      const title = (document.getElementById('edit-prod-title')?.value || '').trim() || 'PRODUCT TITLE';
+      const price = parseFloat(document.getElementById('edit-prod-price')?.value) || 0;
+      const tag = (document.getElementById('edit-prod-tag')?.value || 'New Arrival').trim();
+      const stock = parseInt(document.getElementById('edit-prod-stock')?.value, 10);
+      const image = (document.getElementById('edit-prod-image')?.value || '').trim() || PRESET_IMAGES.hoodie;
+      const desc = (document.getElementById('edit-prod-desc')?.value || '').trim() || 'Archival cut description...';
+
+      const previewTag = document.getElementById('edit-preview-card-tag');
+      const previewStock = document.getElementById('edit-preview-card-stock');
+      const previewImg = document.getElementById('edit-preview-card-image');
+      const previewTitle = document.getElementById('edit-preview-card-title');
+      const previewPrice = document.getElementById('edit-preview-card-price');
+      const previewDesc = document.getElementById('edit-preview-card-desc');
+
+      if (previewTag) previewTag.innerText = tag;
+      if (previewStock) previewStock.innerText = (isNaN(stock) || stock <= 0) ? 'SOLD OUT' : `${stock} LEFT`;
+      if (previewImg) previewImg.src = image;
+      if (previewTitle) previewTitle.innerText = title;
+      if (previewPrice) previewPrice.innerText = `₹${price.toFixed(2)}`;
+      if (previewDesc) previewDesc.innerText = desc;
+    }
+
+    async function submitEditProduct(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('edit-prod-id').value, 10);
+      const title = (document.getElementById('edit-prod-title').value || '').trim();
+      const price = parseFloat(document.getElementById('edit-prod-price').value);
+      const tag = document.getElementById('edit-prod-tag').value.trim();
+      const stock = parseInt(document.getElementById('edit-prod-stock').value, 10);
+      const image = (document.getElementById('edit-prod-image').value || '').trim();
+      const desc = (document.getElementById('edit-prod-desc').value || '').trim();
+
+      if (!id) {
+        showToast('INVALID PRODUCT ID');
+        return;
+      }
+      if (!title) {
+        showToast('PLEASE ENTER PRODUCT TITLE');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('VALID NON-NEGATIVE PRICE REQUIRED');
+        return;
+      }
+
+      const btn = document.getElementById('btn-update-product');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = 'SAVING TO DATABASE...';
+
+      try {
+        const res = await fetch(`/api/products/${id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+          },
+          body: JSON.stringify({
+            title,
+            name: title,
+            price,
+            tag,
+            category: tag,
+            stock: isNaN(stock) ? 0 : Math.max(0, stock),
+            image: image || PRESET_IMAGES.hoodie,
+            desc,
+            description: desc
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'FAILED TO UPDATE PRODUCT IN DATABASE');
+        }
+
+        const updated = {
+          id: data.id || id,
+          title: data.title || data.name || title,
+          name: data.name || data.title || title,
+          price: Number(data.price !== undefined ? data.price : price),
+          tag: data.tag || data.category || tag,
+          category: data.category || data.tag || tag,
+          stock: data.stock !== undefined ? Number(data.stock) : stock,
+          image: data.image || image,
+          desc: data.desc || data.description || desc,
+          description: data.description || data.desc || desc
+        };
+
+        // Update local db.products array immediately
+        const idx = db.products.findIndex(p => p.id === updated.id || String(p.id) === String(updated.id));
+        if (idx !== -1) {
+          db.products[idx] = updated;
+        } else {
+          db.products.unshift(updated);
+        }
+
+        // Also update any items in cart if present
+        if (Array.isArray(cart)) {
+          cart.forEach(item => {
+            if (item.id === updated.id || String(item.id) === String(updated.id)) {
+              item.title = updated.title;
+              item.price = updated.price;
+              item.image = updated.image;
+            }
+          });
+        }
+
+        saveDatabase();
+        handleSearchAndFilter();
+        if (typeof updateAdminKPIs === 'function') updateAdminKPIs();
+        if (typeof renderAdminInventory === 'function') renderAdminInventory();
+        if (typeof updateCartUI === 'function') updateCartUI();
+
+        toggleEditProductDrawer(false);
+        showToast(`✓ PRODUCT "${updated.title}" UPDATED IN DATABASE & LIVE STOREFRONT!`);
+      } catch (err) {
+        alert(err.message || 'Error updating product');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    async function confirmDeleteFromEditDrawer() {
+      const id = parseInt(document.getElementById('edit-prod-id').value, 10);
+      if (!id) return;
+      if (!confirm(`Are you sure you want to permanently delete this product from the database?`)) return;
+
+      await adminDeleteProduct(id);
+      toggleEditProductDrawer(false);
+    }
+
+    // ================= FEATURE 2: "VIBE-TO-CART" SMART BUNDLE BUILDER LOGIC =================
+    let activeBundle = null;
+
+    function setQuickVibe(prompt, budget = null) {
+      const promptInput = document.getElementById('bundle-prompt-input');
+      const budgetInput = document.getElementById('bundle-budget-input');
+      if (promptInput) promptInput.value = prompt;
+      if (budgetInput) budgetInput.value = budget !== null ? budget : '';
+      const form = document.getElementById('smart-bundle-form');
+      if (form) {
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          handleSmartBundleSubmit(new Event('submit'));
+        }
+      }
+    }
+
+    async function handleSmartBundleSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const prompt = (document.getElementById('bundle-prompt-input').value || '').trim();
+      const budgetVal = (document.getElementById('bundle-budget-input').value || '').trim();
+      const maxBudget = budgetVal ? parseFloat(budgetVal) : null;
+
+      if (!prompt) {
+        showToast('PLEASE ENTER A VIBE OR PRODUCT SEARCH');
+        return;
+      }
+
+      const btn = document.getElementById('bundle-submit-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-2">⚙</span><span>CURATING...</span>`;
+
+      try {
+        const res = await fetch('/api/smart-bundle', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { Authorization: 'Bearer ' + authToken } : {})
+          },
+          body: JSON.stringify({ prompt, maxBudget })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'FAILED TO CURATE BUNDLE');
+        }
+
+        activeBundle = data;
+        renderCuratedBundle(data);
+        showToast(`⚡ CURATED: ${data.bundleTitle.toUpperCase()}`);
+
+        const resBox = document.getElementById('bundle-result-container');
+        if (resBox) {
+          resBox.classList.remove('hidden');
+          resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (err) {
+        showToast(`BUNDLE ERROR: ${String(err.message || err).toUpperCase()}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function renderCuratedBundle(bundle) {
+      const container = document.getElementById('bundle-result-container');
+      if (!container) return;
+
+      const hasDiscount = bundle.discountPercent > 0;
+
+      const itemsHtml = bundle.items.map(it => `
+        <div class="border-2 border-black bg-white p-3 flex flex-col justify-between shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:border-solasta-red transition">
+          <div class="relative bg-neutral-100 overflow-hidden border border-black aspect-square mb-2.5">
+            <span class="absolute top-2 left-2 bg-solasta-red text-white font-mono text-[9px] uppercase font-bold px-1.5 py-0.5">
+              ${it.tag || it.category || 'Drop'}
+            </span>
+            <img src="${it.image}" alt="${it.title}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-300">
+          </div>
+          <div>
+            <h4 class="font-display uppercase text-lg leading-tight line-clamp-1 mb-1">${it.title}</h4>
+            <p class="font-mono text-xs text-neutral-500 line-clamp-1 mb-2">${it.desc || it.description || ''}</p>
+          </div>
+          <div class="pt-2 border-t border-neutral-200 flex justify-between items-center">
+            <span class="font-mono text-xs text-neutral-400">Single item:</span>
+            <span class="font-mono text-sm font-bold text-black">₹${Number(it.price).toFixed(2)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="bg-solasta-surface border-2 border-black p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <!-- Bundle Header Banner -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b-2 border-black gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="bg-black text-white font-mono text-xs font-bold px-2 py-0.5 uppercase tracking-wider">
+                  CURATED VIBE BUNDLE // ${bundle.itemCount} PIECES
+                </span>
+                ${hasDiscount ? `
+                  <span class="bg-emerald-500 text-black font-mono text-xs font-bold px-2 py-0.5 uppercase tracking-wider">
+                    ● 10% BUNDLE COMBO DISCOUNT APPLIED
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="font-display text-3xl sm:text-4xl uppercase tracking-wide text-black">
+                ${bundle.bundleTitle}
+              </h3>
+              <p class="font-sans text-sm text-neutral-700 mt-1 max-w-2xl font-semibold">
+                ${bundle.vibeSummary}
+              </p>
+            </div>
+
+            <div class="text-right">
+              <div class="font-mono text-xs text-neutral-500 uppercase">Combo Total</div>
+              <div class="flex items-baseline md:justify-end gap-2">
+                ${hasDiscount ? `<span class="line-through font-mono text-base text-neutral-400">₹${bundle.originalPrice.toFixed(2)}</span>` : ''}
+                <span class="font-display text-4xl text-solasta-red">₹${bundle.bundlePrice.toFixed(2)}</span>
+              </div>
+              ${hasDiscount ? `
+                <div class="inline-block bg-emerald-100 text-emerald-800 font-mono text-xs px-2 py-0.5 font-bold uppercase mt-1">
+                  You Save ₹${bundle.discountAmount.toFixed(2)} (10% OFF)
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Items Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 my-6">
+            ${itemsHtml}
+          </div>
+
+          <!-- Bottom Add Entire Bundle Action Bar -->
+          <div class="flex flex-col sm:flex-row items-center justify-between pt-4 border-t-2 border-black gap-4">
+            <div class="font-mono text-xs text-neutral-600">
+              <span class="font-bold text-black">1-CLICK BUNDLE TO CART:</span> Adds all ${bundle.itemCount} items simultaneously to your bag with sizing preset to M.
+            </div>
+            <button
+              onclick="addBundleToBag()"
+              class="w-full sm:w-auto bg-black hover:bg-solasta-red text-white font-display text-2xl uppercase tracking-wider px-10 py-4 border-2 border-black shadow-[4px_4px_0px_0px_rgba(211,64,27,1)] transition-all flex items-center justify-center gap-3 transform hover:-translate-y-0.5"
+            >
+              <span>+ Add Entire Bundle To Cart</span>
+              <span class="font-mono text-lg bg-white/20 px-2 py-0.5">₹${bundle.bundlePrice.toFixed(2)}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addBundleToBag() {
+      if (!activeBundle || !activeBundle.items || !activeBundle.items.length) {
+        showToast('NO ACTIVE BUNDLE TO ADD');
+        return;
+      }
+
+      let addedCount = 0;
+      activeBundle.items.forEach(prod => {
+        const catalogItem = (db.products && db.products.find(p => p.id === prod.id)) || prod;
+        const existingIndex = cart.findIndex(c => c.id === prod.id && c.size === 'M');
+        if (existingIndex > -1) {
+          cart[existingIndex].qty += 1;
+        } else {
+          cart.push({
+            id: prod.id,
+            title: prod.title || prod.name,
+            price: Number(prod.price),
+            image: prod.image,
+            size: 'M',
+            qty: 1
+          });
+        }
+        addedCount++;
+      });
+
+      saveCart();
+      updateCartUI();
+      toggleCartDrawer(true);
+      showToast(`⚡ ADDED ALL ${addedCount} BUNDLE ITEMS TO BAG!`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts(db.products);
+      loadStorefrontSettings();
+      updateCartUI();
+      updateAuthUI();
+      updateAdminKPIs();
+    });
+  </script>
+  <script>
+    /* ===== SOLASTA API LAYER: front-end <-> Node/SQLite backend =====
+       Later declarations override the local-only versions above. */
+    let authToken = (() => { try { return sessionStorage.getItem('SOLASTA_TOKEN'); } catch (e) { return null; } })();
+    function saveToken(t) { authToken = t; try { t ? sessionStorage.setItem('SOLASTA_TOKEN', t) : sessionStorage.removeItem('SOLASTA_TOKEN'); } catch (e) { } }
+    async function api(p, o = {}) {
+      const r = await fetch('/api' + p, { method: o.method || 'GET', headers: { 'Content-Type': 'application/json', ...(authToken ? { Authorization: 'Bearer ' + authToken } : {}) }, body: o.body ? JSON.stringify(o.body) : undefined });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 && authToken && p !== '/auth/admin' && p !== '/auth/login') { saveToken(null); currentSession = null; try { sessionStorage.removeItem('SOLASTA_SESSION'); } catch (e) { } updateAuthUI(); toggleAdminPanel(false); }
+      if (!r.ok) throw new Error(j.error || 'REQUEST FAILED');
+      return j;
+    }
+    const fail = e => showToast(String(e.message || e).toUpperCase());
+    const val = id => document.getElementById(id).value.trim();
+
+    function applySettings(s) {
+      if (s.ticker) { document.getElementById('store-ticker-text').innerText = s.ticker; document.getElementById('input-ticker').value = s.ticker; }
+      if (s.headline) { document.getElementById('hero-headline').innerText = s.headline; document.getElementById('input-headline').value = s.headline; }
+    }
+    function loadStorefrontSettings() { }
+    async function loadPublic() { const [p, s] = await Promise.all([api('/products'), api('/settings')]); db.products = p; applySettings(s); handleSearchAndFilter(); }
+    async function loadAdmin() {
+      Object.assign(db, await api('/admin/data'));
+      updateAdminKPIs(); renderAdminInventory(); renderAdminOrders(); renderAdminUsers(); renderAdminMessages(); renderAdminSubscribers(); handleSearchAndFilter();
+    }
+    const _toggle = toggleAdminPanel;
+    toggleAdminPanel = function (open) { _toggle(open); if (open && currentSession && currentSession.role === 'admin') loadAdmin().catch(fail); };
+
+    function startSession(r, msg) {
+      saveToken(r.token); currentSession = r.user;
+      try { sessionStorage.setItem('SOLASTA_SESSION', JSON.stringify(r.user)); } catch (e) { }
+      updateAuthUI(); closeAuthModal(); showToast(msg);
+    }
+    async function handleUnifiedAuthSubmit(e) {
+      e.preventDefault();
+      const email = val('auth-email'), password = document.getElementById('auth-pass').value, name = val('auth-name');
+      try {
+        if (selectedLoginRole === 'admin') {
+          startSession(await api('/auth/admin', { method: 'POST', body: { email, password } }), 'ROOT ADMIN VERIFIED // WELCOME COMMANDER');
+          toggleAdminPanel(true); return;
+        }
+        if (authMode === 'login' && email.toLowerCase() === ADMIN_CREDENTIALS.email) { showToast("SWITCH TO 'ADMIN CONSOLE' TAB FOR ADMIN LOGIN"); setLoginRole('admin'); return; }
+        const reg = authMode === 'register';
+        const r = await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body: { name, email, password } });
+        startSession(r, `${reg ? 'ACCOUNT CREATED // WELCOME' : 'WELCOME BACK,'} ${r.user.name.toUpperCase()}`);
+      } catch (err) { fail(err); if (/ALREADY EXISTS/i.test(err.message)) toggleAuthMode('login'); }
+    }
+    function logoutSystem() {
+      saveToken(null); currentSession = null; try { sessionStorage.removeItem('SOLASTA_SESSION'); } catch (e) { }
+      db.orders = []; db.users = []; db.messages = []; db.subscribers = [];
+      toggleAdminPanel(false); updateAuthUI(); showToast('SESSION TERMINATED // LOGGED OUT');
+    }
+
+    async function processFinalOrder(e) {
+      e.preventDefault();
+      const name = val('checkout-name'), email = val('checkout-email'), address = val('checkout-address'), payment = document.getElementById('checkout-payment').value;
+      try {
+        const o = await api('/orders', { method: 'POST', body: { name, email, address, payment, promo: promoUnlocked, items: cart.map(i => ({ id: i.id, size: i.size || 'M', qty: i.qty })) } });
+        document.getElementById('invoice-id').innerText = o.id;
+        document.getElementById('invoice-customer').innerText = `${name} [${email}]`;
+        document.getElementById('invoice-address').innerText = address;
+        document.getElementById('invoice-date').innerText = new Date(o.date).toLocaleString();
+        document.getElementById('invoice-total').innerText = `₹${o.total.toFixed(2)} (${payment})`;
+        document.getElementById('invoice-items').innerHTML = o.lines.map(l => `<div class="flex justify-between"><span>${l.qty}x ${l.title} [${l.size}]</span><span>₹${(l.price * l.qty).toFixed(2)}</span></div>`).join('');
+        closeCheckoutModal();
+        document.getElementById('order-invoice-modal').classList.remove('hidden');
+        cart = []; saveCart(); updateCartUI();
+        showToast(`ORDER ${o.id} RECORDED IN DATABASE!`);
+      } catch (err) { fail(err); }
+      loadPublic().catch(() => { });
+    }
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      try {
+        const r = await api('/contact', { method: 'POST', body: { name: val('contact-name'), email: val('contact-email'), subject: document.getElementById('contact-subject').value, message: val('contact-message') } });
+        e.target.reset(); closeContactModal(); showToast(`INQUIRY ${r.id} TRANSMITTED TO SUPPORT!`);
+      } catch (err) { fail(err); }
+    }
+    async function handleOrderLookup(e) {
+      e.preventDefault();
+      const q = val('lookup-query'), box = document.getElementById('lookup-result');
+      box.classList.remove('hidden');
+      try {
+        const m = await api('/orders/track?q=' + encodeURIComponent(q));
+        box.innerHTML = m.length ? m.map(o => `<div class="border-b border-neutral-300 last:border-0 py-2"><div class="font-bold text-black">${o.id} — <span class="text-solasta-red">${o.status.toUpperCase()}</span></div><div class="text-neutral-600 mt-0.5">${o.items}</div><div class="text-[10px] text-neutral-500">Dest: ${o.address} | Total: ₹${Number(o.total).toFixed(2)}</div></div>`).join('')
+          : `<div class="text-red-600 font-bold">NO SHIPMENT FOUND. ENTER YOUR EXACT ORDER ID OR ORDER EMAIL.</div>`;
+      } catch (err) { box.innerHTML = `<div class="text-red-600 font-bold">${String(err.message).toUpperCase()}</div>`; }
+    }
+    async function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const email = val('newsletter-email');
+      try { await api('/subscribe', { method: 'POST', body: { email } }); showToast(`JOINED DROP LIST: ${email}`); e.target.reset(); } catch (err) { fail(err); }
+    }
+
+    async function adminMutate(fn, msg) { try { await fn(); await Promise.all([loadAdmin(), loadPublic()]); showToast(msg); } catch (err) { fail(err); } }
+    function adminAddProduct(e) {
+      e.preventDefault(); const f = e.target;
+      adminMutate(async () => { await api('/admin/products', { method: 'POST', body: { title: val('admin-item-name'), price: val('admin-item-price'), stock: val('admin-item-stock'), tag: document.getElementById('admin-item-tag').value, image: val('admin-item-image'), desc: val('admin-item-desc') } }); f.reset(); }, 'ADDED TO CATALOG & DB');
+    }
+    function adminDeleteProduct(id) { adminMutate(() => api('/admin/products/' + id, { method: 'DELETE' }), 'PRODUCT REMOVED FROM DATABASE'); }
+    function adminEditPrice(id) {
+      const p = db.products.find(x => x.id === id); if (!p) return;
+      const v = prompt(`Enter new price (₹) for ${p.title}:`, p.price);
+      if (v && !isNaN(v)) adminMutate(() => api('/admin/products/' + id, { method: 'PUT', body: { price: v } }), `UPDATED PRICE: ₹${parseFloat(v).toFixed(2)}`);
+    }
+    function adminEditStock(id) {
+      const p = db.products.find(x => x.id === id); if (!p) return;
+      const v = prompt(`Enter available stock count for ${p.title}:`, p.stock);
+      if (v !== null && v !== '' && !isNaN(v)) adminMutate(() => api('/admin/products/' + id, { method: 'PUT', body: { stock: v } }), `UPDATED STOCK: ${parseInt(v, 10)} UNITS`);
+    }
+    function toggleOrderStatus(i) { const o = db.orders[i]; adminMutate(() => api(`/admin/orders/${o.id}/status`, { method: 'PATCH' }), `STATUS UPDATED FOR ${o.id}`); }
+    function markMessageResolved(i) { const m = db.messages[i]; adminMutate(() => api(`/admin/messages/${m.id}/status`, { method: 'PATCH' }), `MESSAGE ${m.id} UPDATED`); }
+    function saveStorefrontSettings() {
+      const ticker = val('input-ticker'), headline = val('input-headline');
+      api('/admin/settings', { method: 'PUT', body: { ticker, headline } }).then(() => { applySettings({ ticker, headline }); showToast('STOREFRONT LIVE COPY SAVED TO DATABASE!'); }).catch(fail);
+    }
+    function importProductsFromExcel(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const rd = new FileReader();
+      rd.onload = ev => {
+        const rows = XLSX.utils.sheet_to_json(XLSX.read(new Uint8Array(ev.target.result), { type: 'array' }).Sheets[XLSX.read(new Uint8Array(ev.target.result), { type: 'array' }).SheetNames[0]]);
+        const products = rows.filter(r => r.Title || r.title).map(r => ({ title: r.Title || r.title, price: r.Price ?? r.price ?? 19.99, tag: r.Tag || r.tag, stock: r.Stock ?? r.stock ?? 20, image: r.Image || r.image, desc: r.Description || r.desc }));
+        adminMutate(() => api('/admin/products/bulk', { method: 'POST', body: { products } }), `IMPORTED ${products.length} PRODUCTS FROM EXCEL!`);
+        event.target.value = '';
+      };
+      rd.readAsArrayBuffer(file);
+    }
+    function resetDemoDatabase() {
+      if (confirm('Wipe ALL orders, users, subscribers and messages and restore the default catalog?')) adminMutate(() => api('/admin/reset', { method: 'POST' }), 'DATABASE RESET TO DEFAULTS');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try { await loadPublic(); } catch (e) { showToast('SERVER OFFLINE — RUN: npm start'); }
+      if (!authToken) { currentSession = null; updateAuthUI(); return; }
+      try { currentSession = (await api('/me')).user; updateAuthUI(); } catch (e) { saveToken(null); currentSession = null; updateAuthUI(); }
+    });
+  </script>
+</body>
+
+</html>
